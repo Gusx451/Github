@@ -1,0 +1,3666 @@
+-- c00lkidd Hub - Script Completo Compactado
+-- Versão Ultra Compacta com todas as funcionalidades
+-- Developer: lkzin
+
+local Players, RS, RunService, TweenService, Lighting, Workspace, TCS, UserInputService = 
+    game:GetService("Players"),
+    game:GetService("ReplicatedStorage"),
+    game:GetService("RunService"),
+    game:GetService("TweenService"),
+    game:GetService("Lighting"),
+    game:GetService("Workspace"),
+    game:GetService("TextChatService"),
+    game:GetService("UserInputService")
+
+local Player, Character, Humanoid, RootPart = Players.LocalPlayer, nil, nil, nil
+
+local function updateCharacter()
+    Character = Player.Character or Player.CharacterAdded:Wait()
+    Humanoid = Character:WaitForChild("Humanoid")
+    RootPart = Character:WaitForChild("HumanoidRootPart")
+end
+
+updateCharacter()
+Player.CharacterAdded:Connect(updateCharacter)
+
+-- NOVA TELA DE CARREGAMENTO PREMIUM c00lkidd
+local LoadingConfig = {
+    Duration = 5,
+    FadeOutTime = 1.5,
+    BarColor = Color3.fromRGB(234, 51, 51),
+    BarGlow = Color3.fromRGB(255, 125, 125),
+    BackgroundColor = Color3.fromRGB(0, 0, 0),
+    TextColor = Color3.fromRGB(255, 255, 255),
+    ParticleCount = 150,
+    ParticleSpeed = 2,
+    ParticleSize = 3
+}
+
+local LoadingElements = {
+    "Iniciando sistema...",
+    "Carregando interface...",
+    "Conectando servidores...",
+    "Verificando permissões...",
+    "Carregando scripts...",
+    "Otimizando performance...",
+    "Aplicando configurações...",
+    "Finalizando carregamento...",
+    "Pronto para usar!"
+}
+
+local Particles = {}
+local AnimationConnections = {}
+
+local function CreateStarParticle(parent, x, y)
+    local star = Instance.new("Frame")
+    star.Name = "StarParticle"
+    star.Parent = parent
+    star.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    star.BorderSizePixel = 0
+    star.Size = UDim2.new(0, math.random(2, LoadingConfig.ParticleSize), 0, math.random(2, LoadingConfig.ParticleSize))
+    star.Position = UDim2.new(0, x, 0, y)
+    star.ZIndex = 8
+    star.BackgroundTransparency = math.random(0, 50) / 100
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = star
+    
+    local gradient = Instance.new("UIGradient")
+    gradient.Parent = star
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(234, 51, 51)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+    })
+    
+    local particle = {
+        frame = star,
+        speedX = (math.random(-100, 100) / 100) * LoadingConfig.ParticleSpeed,
+        speedY = (math.random(-100, 100) / 100) * LoadingConfig.ParticleSpeed,
+        rotationSpeed = math.random(-5, 5),
+        pulseSpeed = math.random(1, 3),
+        opacity = math.random(30, 100) / 100
+    }
+    return particle
+end
+
+local function CreateParticleSystem(parent)
+    local screenSize = workspace.CurrentCamera.ViewportSize
+    for i = 1, LoadingConfig.ParticleCount do
+        local x = math.random(0, screenSize.X)
+        local y = math.random(0, screenSize.Y)
+        local particle = CreateStarParticle(parent, x, y)
+        table.insert(Particles, particle)
+    end
+end
+
+local function UpdateParticles(parentFrame)
+    local screenSize = workspace.CurrentCamera.ViewportSize
+    for _, particle in pairs(Particles) do
+        if particle.frame and particle.frame.Parent then
+            local currentPos = particle.frame.Position
+            local newX = currentPos.X.Offset + particle.speedX
+            local newY = currentPos.Y.Offset + particle.speedY
+            
+            if newX < -10 then
+                newX = screenSize.X + 10
+            elseif newX > screenSize.X + 10 then
+                newX = -10
+            end
+            
+            if newY < -10 then
+                newY = screenSize.Y + 10
+            elseif newY > screenSize.Y + 10 then
+                newY = -10
+            end
+            
+            particle.frame.Position = UDim2.new(0, newX, 0, newY)
+            particle.frame.Rotation = particle.frame.Rotation + particle.rotationSpeed
+            
+            local pulseValue = math.sin(tick() * particle.pulseSpeed) * 0.3 + 0.7
+            particle.frame.BackgroundTransparency = 1 - (particle.opacity * pulseValue)
+            
+            local sizeMultiplier = 1 + (math.sin(tick() * particle.pulseSpeed * 0.5) * 0.2)
+            particle.frame.Size = UDim2.new(0, LoadingConfig.ParticleSize * sizeMultiplier, 0, LoadingConfig.ParticleSize * sizeMultiplier)
+        end
+    end
+end
+
+local function CreateAdvancedBackground(parent)
+    local bgFrame = Instance.new("Frame")
+    bgFrame.Name = "AdvancedBackground"
+    bgFrame.Parent = parent
+    bgFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    bgFrame.BorderSizePixel = 0
+    bgFrame.Size = UDim2.new(1, 0, 1, 0)
+    bgFrame.Position = UDim2.new(0, 0, 0, 0)
+    bgFrame.ZIndex = 1
+    
+    local gradient1 = Instance.new("UIGradient")
+    gradient1.Parent = bgFrame
+    gradient1.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 5, 5)),
+        ColorSequenceKeypoint.new(0.3, Color3.fromRGB(0, 0, 0)),
+        ColorSequenceKeypoint.new(0.7, Color3.fromRGB(15, 0, 0)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 0, 0))
+    })
+    gradient1.Rotation = 45
+    
+    local animateGradient = TweenService:Create(
+        gradient1,
+        TweenInfo.new(4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Rotation = 225}
+    )
+    animateGradient:Play()
+    table.insert(AnimationConnections, animateGradient)
+    
+    local overlay = Instance.new("Frame")
+    overlay.Name = "Overlay"
+    overlay.Parent = bgFrame
+    overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    overlay.BorderSizePixel = 0
+    overlay.Size = UDim2.new(1, 0, 1, 0)
+    overlay.Position = UDim2.new(0, 0, 0, 0)
+    overlay.ZIndex = 2
+    overlay.BackgroundTransparency = 0.3
+    
+    local overlayGradient = Instance.new("UIGradient")
+    overlayGradient.Parent = overlay
+    overlayGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 0, 0)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 0, 0)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 0, 0))
+    })
+    overlayGradient.Rotation = -45
+    
+    local animateOverlay = TweenService:Create(
+        overlayGradient,
+        TweenInfo.new(6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Rotation = 315}
+    )
+    animateOverlay:Play()
+    table.insert(AnimationConnections, animateOverlay)
+    
+    return bgFrame
+end
+
+local function CreatePulsingCircles(parent)
+    for i = 1, 5 do
+        local circle = Instance.new("Frame")
+        circle.Name = "PulsingCircle" .. i
+        circle.Parent = parent
+        circle.BackgroundColor3 = Color3.fromRGB(234, 51, 51)
+        circle.BorderSizePixel = 0
+        circle.Size = UDim2.new(0, 100 + (i * 50), 0, 100 + (i * 50))
+        circle.Position = UDim2.new(0.5, -(50 + (i * 25)), 0.5, -(50 + (i * 25)))
+        circle.ZIndex = 3
+        circle.BackgroundTransparency = 0.8 + (i * 0.03)
+        
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(1, 0)
+        corner.Parent = circle
+        
+        local pulseTween = TweenService:Create(
+            circle,
+            TweenInfo.new(2 + (i * 0.3), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+            {
+                Size = UDim2.new(0, 120 + (i * 60), 0, 120 + (i * 60)),
+                Position = UDim2.new(0.5, -(60 + (i * 30)), 0.5, -(60 + (i * 30))),
+                BackgroundTransparency = 0.95
+            }
+        )
+        pulseTween:Play()
+        table.insert(AnimationConnections, pulseTween)
+    end
+end
+
+local function CreateLoadingScreen()
+    local PlayerGui = Player:WaitForChild("PlayerGui")
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "PremiumLoadingScreen"
+    ScreenGui.Parent = PlayerGui
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    ScreenGui.ScreenInsets = Enum.ScreenInsets.None
+    ScreenGui.IgnoreGuiInset = true
+    
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Name = "MainFrame"
+    MainFrame.Parent = ScreenGui
+    MainFrame.BackgroundColor3 = LoadingConfig.BackgroundColor
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Size = UDim2.new(1, 0, 1, 0)
+    MainFrame.Position = UDim2.new(0, 0, 0, 0)
+    MainFrame.ZIndex = 10
+    
+    local advancedBg = CreateAdvancedBackground(MainFrame)
+    CreatePulsingCircles(MainFrame)
+    CreateParticleSystem(MainFrame)
+    
+    local CenterContainer = Instance.new("Frame")
+    CenterContainer.Name = "CenterContainer"
+    CenterContainer.Parent = MainFrame
+    CenterContainer.BackgroundTransparency = 1
+    CenterContainer.Size = UDim2.new(0, 600, 0, 400)
+    CenterContainer.Position = UDim2.new(0.5, -300, 0.5, -200)
+    CenterContainer.ZIndex = 11
+    
+    local TitleLabel = Instance.new("TextLabel")
+    TitleLabel.Name = "TitleLabel"
+    TitleLabel.Parent = CenterContainer
+    TitleLabel.BackgroundTransparency = 1
+    TitleLabel.Size = UDim2.new(1, 0, 0, 80)
+    TitleLabel.Position = UDim2.new(0, 0, 0, 0)
+    TitleLabel.Text = "c00lkidd hub"
+    TitleLabel.TextColor3 = LoadingConfig.TextColor
+    TitleLabel.TextScaled = true
+    TitleLabel.Font = Enum.Font.GothamBold
+    TitleLabel.ZIndex = 12
+    
+    local titleStroke = Instance.new("UIStroke")
+    titleStroke.Parent = TitleLabel
+    titleStroke.Color = Color3.fromRGB(234, 51, 51)
+    titleStroke.Thickness = 2
+    titleStroke.Transparency = 0.5
+    
+    local TitleGradient = Instance.new("UIGradient")
+    TitleGradient.Parent = TitleLabel
+    TitleGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(234, 51, 51)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(234, 51, 51))
+    })
+    
+    local titleAnimation = TweenService:Create(
+        TitleGradient,
+        TweenInfo.new(3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Offset = Vector2.new(2, 0)}
+    )
+    titleAnimation:Play()
+    table.insert(AnimationConnections, titleAnimation)
+    
+    local glowTween = TweenService:Create(
+        titleStroke,
+        TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Transparency = 0.1}
+    )
+    glowTween:Play()
+    table.insert(AnimationConnections, glowTween)
+    
+    local SubtitleLabel = Instance.new("TextLabel")
+    SubtitleLabel.Name = "SubtitleLabel"
+    SubtitleLabel.Parent = CenterContainer
+    SubtitleLabel.BackgroundTransparency = 1
+    SubtitleLabel.Size = UDim2.new(1, 0, 0, 40)
+    SubtitleLabel.Position = UDim2.new(0, 0, 0, 90)
+    SubtitleLabel.Text = "Carregando c00lkidd hub..."
+    SubtitleLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+    SubtitleLabel.TextScaled = true
+    SubtitleLabel.Font = Enum.Font.Gotham
+    SubtitleLabel.ZIndex = 12
+    
+    local ProgressContainer = Instance.new("Frame")
+    ProgressContainer.Name = "ProgressContainer"
+    ProgressContainer.Parent = CenterContainer
+    ProgressContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    ProgressContainer.BorderSizePixel = 0
+    ProgressContainer.Size = UDim2.new(1, 0, 0, 25)
+    ProgressContainer.Position = UDim2.new(0, 0, 0, 160)
+    ProgressContainer.ZIndex = 12
+    
+    local ProgressCorner = Instance.new("UICorner")
+    ProgressCorner.CornerRadius = UDim.new(0, 12)
+    ProgressCorner.Parent = ProgressContainer
+    
+    local ProgressStroke = Instance.new("UIStroke")
+    ProgressStroke.Parent = ProgressContainer
+    ProgressStroke.Color = LoadingConfig.BarGlow
+    ProgressStroke.Thickness = 2
+    ProgressStroke.Transparency = 0.3
+    
+    local strokePulse = TweenService:Create(
+        ProgressStroke,
+        TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Transparency = 0.1}
+    )
+    strokePulse:Play()
+    table.insert(AnimationConnections, strokePulse)
+    
+    local ProgressBar = Instance.new("Frame")
+    ProgressBar.Name = "ProgressBar"
+    ProgressBar.Parent = ProgressContainer
+    ProgressBar.BackgroundColor3 = LoadingConfig.BarColor
+    ProgressBar.BorderSizePixel = 0
+    ProgressBar.Size = UDim2.new(0, 0, 1, 0)
+    ProgressBar.Position = UDim2.new(0, 0, 0, 0)
+    ProgressBar.ZIndex = 13
+    
+    local BarCorner = Instance.new("UICorner")
+    BarCorner.CornerRadius = UDim.new(0, 12)
+    BarCorner.Parent = ProgressBar
+    
+    local BarGradient = Instance.new("UIGradient")
+    BarGradient.Parent = ProgressBar
+    BarGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, LoadingConfig.BarColor),
+        ColorSequenceKeypoint.new(0.5, LoadingConfig.BarGlow),
+        ColorSequenceKeypoint.new(1, LoadingConfig.BarColor)
+    })
+    
+    local barGradientAnim = TweenService:Create(
+        BarGradient,
+        TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Offset = Vector2.new(1, 0)}
+    )
+    barGradientAnim:Play()
+    table.insert(AnimationConnections, barGradientAnim)
+    
+    local GlowEffect = Instance.new("Frame")
+    GlowEffect.Name = "GlowEffect"
+    GlowEffect.Parent = ProgressBar
+    GlowEffect.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    GlowEffect.BackgroundTransparency = 0.6
+    GlowEffect.BorderSizePixel = 0
+    GlowEffect.Size = UDim2.new(0, 60, 1, 0)
+    GlowEffect.Position = UDim2.new(-0.2, 0, 0, 0)
+    GlowEffect.ZIndex = 14
+    
+    local GlowCorner = Instance.new("UICorner")
+    GlowCorner.CornerRadius = UDim.new(0, 12)
+    GlowCorner.Parent = GlowEffect
+    
+    local PercentageLabel = Instance.new("TextLabel")
+    PercentageLabel.Name = "PercentageLabel"
+    PercentageLabel.Parent = CenterContainer
+    PercentageLabel.BackgroundTransparency = 1
+    PercentageLabel.Size = UDim2.new(1, 0, 0, 40)
+    PercentageLabel.Position = UDim2.new(0, 0, 0, 200)
+    PercentageLabel.Text = "0%"
+    PercentageLabel.TextColor3 = LoadingConfig.BarColor
+    PercentageLabel.TextScaled = true
+    PercentageLabel.Font = Enum.Font.GothamBold
+    PercentageLabel.ZIndex = 12
+    
+    local StatusLabel = Instance.new("TextLabel")
+    StatusLabel.Name = "StatusLabel"
+    StatusLabel.Parent = CenterContainer
+    StatusLabel.BackgroundTransparency = 1
+    StatusLabel.Size = UDim2.new(1, 0, 0, 30)
+    StatusLabel.Position = UDim2.new(0, 0, 0, 250)
+    StatusLabel.Text = "Preparando..."
+    StatusLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+    StatusLabel.TextScaled = true
+    StatusLabel.Font = Enum.Font.Gotham
+    StatusLabel.ZIndex = 12
+    
+    local DotsLabel = Instance.new("TextLabel")
+    DotsLabel.Name = "DotsLabel"
+    DotsLabel.Parent = CenterContainer
+    DotsLabel.BackgroundTransparency = 1
+    DotsLabel.Size = UDim2.new(0, 60, 0, 30)
+    DotsLabel.Position = UDim2.new(1, -60, 0, 250)
+    DotsLabel.Text = ""
+    DotsLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+    DotsLabel.TextScaled = true
+    DotsLabel.Font = Enum.Font.Gotham
+    DotsLabel.ZIndex = 12
+    
+    return ScreenGui, ProgressBar, PercentageLabel, StatusLabel, DotsLabel, GlowEffect, MainFrame
+end
+
+local function AnimateDots(dotsLabel)
+    local dots = ""
+    local dotCount = 0
+    spawn(function()
+        while dotsLabel.Parent do
+            dotCount = (dotCount + 1) % 4
+            dots = string.rep(".", dotCount)
+            dotsLabel.Text = dots
+            wait(0.4)
+        end
+    end)
+end
+
+-- SISTEMA PAINEL ADMIN
+local function CriarSistemaAdmin()
+    --// Serviços
+    local Players = game:GetService("Players")
+    local TweenService = game:GetService("TweenService")
+    local TextChatService = game:GetService("TextChatService")
+    local RunService = game:GetService("RunService")
+    local LocalPlayer = Players.LocalPlayer
+    local Workspace = workspace
+
+    --// Tags e usuarios - Guilhermesjdhqu, IVANBR9876 como Dono e eddymartins2015 como Admin
+    local UsuariosAutorizados = {
+        ["LegendLuffy02"] = "Dono",
+        ["ivanbr9876"] = "Dono", 
+        ["silvaa_lenda"] = "Admin",
+        ["jellyicezero201673"] = "Admin",
+        ["sou_corno6664"] = "Admin"  -- USUÁRIO ADICIONADO COMO ADMIN
+    }
+
+    --// Jogadores ativos
+    local JogadoresAtivos = {}
+    if LocalPlayer and LocalPlayer.Name then
+        JogadoresAtivos[LocalPlayer.Name:lower()] = true
+    end
+
+    --// Cria tag acima da cabeça
+    local function createSpecialTag(player, tagText)
+        local function apply()
+            local char = player.Character
+            if not char then return end
+            local head = char:FindFirstChild("Head")
+            if not head then return end
+            local old = head:FindFirstChild("SpecialTag")
+            if old then old:Destroy() end
+            
+            local gui = Instance.new("BillboardGui")
+            gui.Name = "SpecialTag"
+            gui.Size = UDim2.new(0, 200, 0, 50)
+            gui.StudsOffset = Vector3.new(0, 3, 0)
+            gui.AlwaysOnTop = true
+            gui.Adornee = head
+            gui.Parent = head
+            
+            local text = Instance.new("TextLabel")
+            text.Size = UDim2.new(1, 0, 1, 0)
+            text.BackgroundTransparency = 1
+            text.Text = tagText
+            text.TextColor3 = Color3.fromRGB(255, 255, 255)
+            text.Font = Enum.Font.GothamBold
+            text.TextScaled = true
+            text.TextStrokeTransparency = 0.2
+            text.TextStrokeColor3 = Color3.new(0,0,0)
+            text.Parent = gui
+        end
+        
+        pcall(apply)
+        player.CharacterAdded:Connect(function()
+            task.wait(0.4)
+            pcall(apply)
+        end)
+    end
+
+    --// Aplica tags para jogadores presentes
+    for _, p in pairs(Players:GetPlayers()) do
+        local tag = UsuariosAutorizados[p.Name:lower()]
+        if tag then
+            createSpecialTag(p, tag)
+        end
+    end
+
+    --// Quando jogadores entram
+    Players.PlayerAdded:Connect(function(p)
+        local tag = UsuariosAutorizados[p.Name:lower()]
+        if tag then
+            createSpecialTag(p, tag)
+        end
+    end)
+
+    --// Envia comando no chat
+    local function EnviarComando(comando, alvo)
+        local canal = TextChatService.TextChannels:FindFirstChild("RBXGeneral") or TextChatService.TextChannels:GetChildren()[1]
+        if canal then
+            canal:SendAsync(";" .. comando .. " " .. (alvo or ""))
+        end
+    end
+
+    --// Efeitos locais
+    local playerOriginalSpeed = {}
+    local jaulas = {}
+    local jailConnections = {}
+
+    --// Função principal de execução de comandos locais
+    local function ExecutarComandoLocal(comando, autor)
+        if not LocalPlayer then return end
+        
+        local playerName = LocalPlayer.Name:lower()
+        local character = LocalPlayer.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+        -- kick
+        if comando:match(";kick%s+" .. playerName) then
+            LocalPlayer:Kick("Voce foi expulso pelo c00lkidd Admins")
+        end
+
+        -- kill
+        if comando:match(";kill%s+" .. playerName) then
+            if character then
+                character:BreakJoints()
+            end
+        end
+
+        -- killplus
+        if comando:match(";killplus%s+" .. playerName) then
+            if character then
+                character:BreakJoints()
+                local root = character:FindFirstChild("HumanoidRootPart")
+                if root then
+                    for i = 1, 10 do
+                        local part = Instance.new("Part")
+                        part.Size = Vector3.new(10, 10, 10)
+                        part.Anchored = false
+                        part.CanCollide = false
+                        part.Material = Enum.Material.Neon
+                        part.BrickColor = BrickColor.Random()
+                        part.CFrame = root.CFrame
+                        part.Parent = workspace
+                        
+                        local bv = Instance.new("BodyVelocity")
+                        bv.Velocity = Vector3.new(math.random(-50, 50), math.random(20, 80), math.random(-50, 50))
+                        bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+                        bv.Parent = part
+                        
+                        game.Debris:AddItem(part, 3)
+                    end
+                end
+            end
+        end
+
+        -- fling
+        if comando:match(";fling%s+" .. playerName) then
+            if character then
+                local root = character:FindFirstChild("HumanoidRootPart")
+                if root then
+                    local tween = TweenService:Create(root, TweenInfo.new(1, Enum.EasingStyle.Linear), {
+                        CFrame = CFrame.new(0, 100000, 0)
+                    })
+                    tween:Play()
+                end
+            end
+        end
+
+        -- freeze
+        if comando:match(";freeze%s+" .. playerName) then
+            if humanoid then
+                playerOriginalSpeed[playerName] = humanoid.WalkSpeed
+                humanoid.WalkSpeed = 0
+            end
+        end
+
+        -- unfreeze
+        if comando:match(";unfreeze%s+" .. playerName) then
+            if humanoid then
+                humanoid.WalkSpeed = playerOriginalSpeed[playerName] or 16
+            end
+        end
+
+        -- jail
+        if comando:match(";jail%s+" .. playerName) then
+            if character then
+                local root = character:FindFirstChild("HumanoidRootPart")
+                if root then
+                    local pos = root.Position
+                    jaulas[playerName] = {}
+                    local color = Color3.fromRGB(255, 140, 0)
+                    
+                    local function part(cf, s)
+                        local p = Instance.new("Part")
+                        p.Anchored = true
+                        p.Size = s
+                        p.CFrame = cf
+                        p.Transparency = 0.5
+                        p.Color = color
+                        p.Parent = workspace
+                        table.insert(jaulas[playerName], p)
+                    end
+                    
+                    part(CFrame.new(pos + Vector3.new(5, 0, 0)), Vector3.new(1, 10, 10))
+                    part(CFrame.new(pos + Vector3.new(-5, 0, 0)), Vector3.new(1, 10, 10))
+                    part(CFrame.new(pos + Vector3.new(0, 0, 5)), Vector3.new(10, 10, 1))
+                    part(CFrame.new(pos + Vector3.new(0, 0, -5)), Vector3.new(10, 10, 1))
+                    part(CFrame.new(pos + Vector3.new(0, 5, 0)), Vector3.new(10, 1, 10))
+                    part(CFrame.new(pos + Vector3.new(0, -5, 0)), Vector3.new(10, 1, 10))
+                    
+                    jailConnections[playerName] = RunService.Heartbeat:Connect(function()
+                        if character and root then
+                            if (root.Position - pos).Magnitude > 5 then
+                                root.CFrame = CFrame.new(pos)
+                            end
+                        end
+                    end)
+                end
+            end
+        end
+
+        -- unjail
+        if comando:match(";unjail%s+" .. playerName) then
+            if jaulas[playerName] then
+                for _, v in pairs(jaulas[playerName]) do
+                    if v and v.Destroy then
+                        pcall(v.Destroy, v)
+                    end
+                end
+                jaulas[playerName] = nil
+            end
+            
+            if jailConnections[playerName] then
+                jailConnections[playerName]:Disconnect()
+                jailConnections[playerName] = nil
+            end
+        end
+
+        -- bring (traz o jogador local para o autor)
+        if comando:match(";bring%s+" .. playerName) then
+            local autorPlayer = Players:FindFirstChild(autor)
+            if autorPlayer and autorPlayer.Character and autorPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                local root = character and character:FindFirstChild("HumanoidRootPart")
+                if root then
+                    root.CFrame = autorPlayer.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -3)
+                end
+            end
+        end
+
+        -- Explode (aplica no jogador local)
+        if comando:match(";explode%s+" .. playerName) then
+            local function explodePlayer(targetPlayer)
+                local character = targetPlayer.Character or targetPlayer.CharacterAdded:Wait()
+                local hrp = character:WaitForChild("HumanoidRootPart")
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if not humanoid then return end
+                
+                local explosion = Instance.new("Explosion")
+                explosion.Position = hrp.Position
+                explosion.BlastRadius = 0
+                explosion.BlastPressure = 0
+                explosion.ExplosionType = Enum.ExplosionType.NoCraters
+                explosion.Parent = workspace
+                
+                local particle = Instance.new("ParticleEmitter")
+                particle.Texture = "rbxassetid://243660364"
+                particle.Lifetime = NumberRange.new(1)
+                particle.Rate = 100
+                particle.Speed = NumberRange.new(20, 40)
+                particle.Size = NumberSequence.new(3)
+                particle.Rotation = NumberRange.new(0, 360)
+                particle.RotSpeed = NumberRange.new(180)
+                particle.Parent = hrp
+                
+                for _, part in ipairs(character:GetDescendants()) do
+                    if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                        part.Velocity = Vector3.new(
+                            math.random(-200, 200),
+                            math.random(100, 150),
+                            math.random(-20, 40)
+                        )
+                    end
+                end
+                
+                humanoid.Health = 0
+                
+                task.delay(1.5, function()
+                    particle.Enabled = false
+                    particle:Destroy()
+                end)
+            end
+            
+            explodePlayer(LocalPlayer)
+        end
+
+        -- CoolkidAvatar (aplica no jogador local)
+        if comando:match(";coolkidavatar%s+" .. playerName) then
+            local ReplicatedStorage = game:GetService("ReplicatedStorage")
+            local WearRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Wear")
+            local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+            local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+            
+            if not Humanoid then return end
+            
+            local Desc = Humanoid:GetAppliedDescription()
+            if Desc.GetAccessories then
+                for _, accessory in ipairs(Desc:GetAccessories(true)) do
+                    if accessory.AssetId then
+                        local args = {
+                            [1] = tonumber(accessory.AssetId)
+                        }
+                        WearRemote:InvokeServer(unpack(args))
+                    end
+                end
+            end
+            
+            task.wait()
+            
+            -- Change body proportions
+            local args = {
+                {
+                    0, 0, 0, 0, 0, 0
+                }
+            }
+            local changeBodyRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ChangeCharacterBody")
+            if changeBodyRemote then
+                changeBodyRemote:InvokeServer(unpack(args))
+            end
+            
+            -- Add accessories
+            local wearRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Wear")
+            if wearRemote then
+                wearRemote:InvokeServer(18554114295)
+                wearRemote:InvokeServer(3164473649)
+                wearRemote:InvokeServer(6093233760)
+            end
+            
+            -- Change body color
+            local changeColorRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ChangeBodyColor")
+            if changeColorRemote then
+                changeColorRemote:FireServer("Really red")
+            end
+        end
+
+        -- Coolkid (efeitos visuais globais para o cliente local)
+        if comando:match(";coolkid%s+" .. playerName) then
+            local sky = Instance.new("Sky")
+            sky.SkyboxBk = "rbxassetid://100048062301288"
+            sky.SkyboxDn = "rbxassetid://100048062301288"
+            sky.SkyboxFt = "rbxassetid://100048062301288"
+            sky.SkyboxLf = "rbxassetid://100048062301288"
+            sky.SkyboxRt = "rbxassetid://100048062301288"
+            sky.SkyboxUp = "rbxassetid://100048062301288"
+            sky.Parent = game.Lighting
+            
+            local decalId = "rbxassetid://100048062301288"
+            local function applyDecals(part)
+                if part:IsA("BasePart") then
+                    for _, face in pairs(Enum.NormalId:GetEnumItems()) do
+                        local decal = Instance.new("Decal")
+                        decal.Face = face
+                        decal.Texture = decalId
+                        decal.Parent = part
+                    end
+                end
+            end
+            
+            for _, part in pairs(workspace:GetDescendants()) do
+                applyDecals(part)
+            end
+            
+            workspace.DescendantAdded:Connect(function(descendant)
+                applyDecals(descendant)
+            end)
+            
+            local imageId = "rbxassetid://100048062301288"
+            local function criarParticula(parte)
+                local particle = Instance.new("ParticleEmitter")
+                particle.Texture = imageId
+                particle.Rate = 10
+                particle.Lifetime = NumberRange.new(1)
+                particle.Speed = NumberRange.new(2, 5)
+                particle.Size = NumberSequence.new(1)
+                particle.Rotation = NumberRange.new(0, 360)
+                particle.RotSpeed = NumberRange.new(10)
+                particle.SpreadAngle = Vector2.new(360, 360)
+                particle.Parent = parte
+            end
+            
+            local function aplicarParticulas(character)
+                for _, part in ipairs(character:GetDescendants()) do
+                    if part:IsA("BasePart") and not part:FindFirstChildOfClass("ParticleEmitter") then
+                        criarParticula(part)
+                    end
+                end
+            end
+            
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player.Character then
+                    aplicarParticulas(player.Character)
+                end
+                player.CharacterAdded:Connect(aplicarParticulas)
+            end
+            
+            Players.PlayerAdded:Connect(function(player)
+                player.CharacterAdded:Connect(aplicarParticulas)
+            end)
+            
+            local player = LocalPlayer
+            local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+            gui.Name = "c00lkidTopBar"
+            gui.ResetOnSpawn = false
+            gui.IgnoreGuiInset = true
+            
+            local topBar = Instance.new("Frame", gui)
+            topBar.BackgroundColor3 = Color3.new(0, 0, 0)
+            topBar.Size = UDim2.new(1, 100, 0, 25)
+            topBar.Position = UDim2.new(0, -50, 0, 0)
+            topBar.BorderSizePixel = 0
+            topBar.ZIndex = 2
+            
+            local title = Instance.new("TextLabel", topBar)
+            title.Size = UDim2.new(1, 0, 1, 0)
+            title.Position = UDim2.new(0, 0, 0, 0)
+            title.BackgroundTransparency = 1
+            title.Text = "c00lkidd Admins"
+            title.TextColor3 = Color3.new(1, 1, 1)
+            title.Font = Enum.Font.SourceSans
+            title.TextSize = 20
+            title.TextStrokeTransparency = 0.5
+            title.TextStrokeColor3 = Color3.new(0, 0, 0)
+            title.ZIndex = 3
+            
+            local Sound = Instance.new("Sound")
+            Sound.SoundId = "rbxassetid://99986264226275"
+            Sound.Looped = false
+            Sound.Parent = workspace
+            
+            local function playSoundWithRandomSettings()
+                Sound.Volume = math.clamp(math.random(1, 3), 0, 10)
+                Sound.PlaybackSpeed = math.random(20, 30) / 100
+                Sound:Play()
+            end
+            
+            playSoundWithRandomSettings()
+            Sound.Ended:Connect(playSoundWithRandomSettings)
+        end
+
+        -- MessiJumps (jumpscare específico)
+        if comando:match(";messijumps%s+" .. playerName) then
+            local SoundService = game:GetService("SoundService")
+            local CoreGui = game:GetService("CoreGui")
+            
+            local jumpscareGui = Instance.new("ScreenGui")
+            jumpscareGui.Name = "FullJumpscare"
+            jumpscareGui.IgnoreGuiInset = true
+            jumpscareGui.ResetOnSpawn = false
+            jumpscareGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+            jumpscareGui.DisplayOrder = 999999
+            jumpscareGui.Parent = CoreGui
+            
+            local image = Instance.new("ImageLabel")
+            image.Size = UDim2.new(1.2, 0, 1.2, 0)
+            image.Position = UDim2.new(-0.1, 0, -0.1, 0)
+            image.BackgroundTransparency = 1
+            image.Image = "rbxassetid://90576086504588"
+            image.ZIndex = 999999
+            image.Parent = jumpscareGui
+            
+            local jumpscareSound = Instance.new("Sound")
+            jumpscareSound.SoundId = "rbxassetid://88347533205938"
+            jumpscareSound.Volume = 10
+            jumpscareSound.Parent = SoundService
+            
+            local followupSound = Instance.new("Sound")
+            followupSound.SoundId = "rbxassetid://113413619114733"
+            followupSound.Volume = 10
+            followupSound.Parent = SoundService
+            
+            local function startMessiJumpscare()
+                image.Visible = true
+                jumpscareSound:Play()
+                task.delay(2, function()
+                    followupSound:Play()
+                    followupSound.Ended:Connect(function()
+                        jumpscareGui:Destroy()
+                    end)
+                end)
+            end
+            
+            startMessiJumpscare()
+        end
+
+        -- Jumpscare (genérico)
+        if comando:match(";jumpscare%s+" .. playerName) then
+            local SoundService = game:GetService("SoundService")
+            local CoreGui = game:GetService("CoreGui")
+            
+            local jumpscareGui = Instance.new("ScreenGui")
+            jumpscareGui.Name = "FullJumpscare"
+            jumpscareGui.IgnoreGuiInset = true
+            jumpscareGui.ResetOnSpawn = false
+            jumpscareGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+            jumpscareGui.DisplayOrder = 999999
+            jumpscareGui.Parent = CoreGui
+            
+            local image = Instance.new("ImageLabel")
+            image.Size = UDim2.new(1.2, 0, 1.2, 0)
+            image.Position = UDim2.new(-0.1, 0, -0.1, 0)
+            image.BackgroundTransparency = 1
+            image.Image = "rbxassetid://108753859505348"
+            image.ZIndex = 999999
+            image.Parent = jumpscareGui
+            
+            local jumpscareSound = Instance.new("Sound")
+            jumpscareSound.SoundId = "rbxassetid://18967004856"
+            jumpscareSound.Volume = 10
+            jumpscareSound.Parent = SoundService
+            
+            local followupSound = Instance.new("Sound")
+            followupSound.SoundId = "rbxassetid://103396125105301"
+            followupSound.Volume = 10
+            followupSound.Parent = SoundService
+            
+            local shaking = true
+            task.spawn(function()
+                while shaking do
+                    local offsetX = math.random(-10, 10)
+                    local offsetY = math.random(-10, 10)
+                    image.Position = UDim2.new(-0.1, offsetX, -0.1, offsetY)
+                    task.wait(0.02)
+                end
+            end)
+            
+            local function startJumpscare()
+                image.Visible = true
+                jumpscareSound:Play()
+                task.delay(2, function()
+                    followupSound:Play()
+                    followupSound.Ended:Connect(function()
+                        shaking = false
+                        jumpscareGui:Destroy()
+                    end)
+                end)
+            end
+            
+            startJumpscare()
+        end
+
+        -- Backrooms (teleporta o jogador local para Backrooms e manipula tela)
+        if comando:match(";backrooms%s+" .. playerName) then
+            local TweenService = game:GetService("TweenService")
+            local player = LocalPlayer
+            
+            local screenGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+            screenGui.IgnoreGuiInset = true
+            screenGui.ResetOnSpawn = false
+            
+            local blackFrame = Instance.new("Frame", screenGui)
+            blackFrame.Size = UDim2.new(1, 0, 1, 0)
+            blackFrame.Position = UDim2.new(0, 0, 0, 0)
+            blackFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+            blackFrame.BackgroundTransparency = 1
+            
+            TweenService:Create(blackFrame, TweenInfo.new(1), {BackgroundTransparency = 0}):Play()
+            task.wait(1.2)
+            
+            local success, ModelObject = pcall(function()
+                return game:GetObjects("rbxassetid://10581711055")[1]
+            end)
+            
+            if not success or not ModelObject then
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = "Error",
+                    Text = "Failed to load Backrooms model",
+                    Duration = 3
+                })
+                screenGui:Destroy()
+                return
+            end
+            
+            ModelObject.Parent = workspace
+            
+            -- Posiciona o modelo em local remoto
+            for _, part in pairs(ModelObject:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.Position = part.Position + Vector3.new(99999, 99999, 99999)
+                end
+            end
+            
+            -- Teleporta o jogador local
+            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                player.Character.HumanoidRootPart.CFrame = CFrame.new(100127, 100003, 100192)
+            end
+            
+            task.wait(0.5)
+            TweenService:Create(blackFrame, TweenInfo.new(1), {BackgroundTransparency = 1}):Play()
+            task.wait(1.2)
+            screenGui:Destroy()
+        end
+
+        -- verifique (envia mensagem com número aleatório)
+        if comando:match(";verifique%s+" .. playerName) then
+            pcall(function()
+                local randomNumber = math.random(1000, 9999)
+                local channel = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+                if channel then
+                    channel:SendAsync("c00lkidd_User" .. randomNumber)
+                end
+            end)
+        end
+    end
+
+    --// Conecta mensagens do chat
+    local function ConectarChat()
+        for _, canal in pairs(TextChatService.TextChannels:GetChildren()) do
+            if canal:IsA("TextChannel") then
+                canal.MessageReceived:Connect(function(msg)
+                    if msg.TextSource and msg.Text then
+                        ExecutarComandoLocal(msg.Text:lower(), msg.TextSource.Name)
+                    end
+                end)
+            end
+        end
+    end
+
+    ConectarChat()
+
+    TextChatService.TextChannels.ChildAdded:Connect(function(ch)
+        if ch:IsA("TextChannel") then
+            ch.MessageReceived:Connect(function(msg)
+                if msg.TextSource and msg.Text then
+                    ExecutarComandoLocal(msg.Text:lower(), msg.TextSource.Name)
+                end
+            end)
+        end
+    end)
+
+    --// Painel c00lkidd Admins (WindUI) - APENAS para quem executa este script
+    local function CriarPainelAdmin()
+        local ok, WindUI = pcall(function()
+            return loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+        end)
+        
+        if ok and WindUI then
+            local Window = WindUI:CreateWindow({
+                Title = "c00lkidd Admins",
+                Icon = "star",
+                Author = "c00lkidd Admins",
+                Folder = "c00lkiddAdmins",
+                Size = UDim2.fromOffset(580,460),
+                Transparent = true,
+                Theme = nil,
+                Resizable = false,
+                SideBarWidth = 200,
+                BackgroundImageTransparency = 0.42,
+                HideSearchBar = true,
+                ScrollBarEnabled = true,
+            })
+
+            local TabComandos = Window:Tab({
+                Title = "Comandos",
+                Icon = "terminal",
+                Locked = false
+            })
+
+            local Section = TabComandos:Section({
+                Title = "Admin",
+                Icon = "user-cog",
+                Opened = true
+            })
+
+            local TargetName
+
+            local function getPlayersList()
+                local t = {}
+                for _, p in ipairs(Players:GetPlayers()) do
+                    table.insert(t, p.Name)
+                end
+                return t
+            end
+
+            local Dropdown = Section:Dropdown({
+                Title = "Selecionar Jogador",
+                Values = getPlayersList(),
+                Value = "",
+                Callback = function(opt)
+                    TargetName = opt
+                end
+            })
+
+            Players.PlayerAdded:Connect(function()
+                Dropdown:SetValues(getPlayersList())
+            end)
+
+            Players.PlayerRemoving:Connect(function()
+                Dropdown:SetValues(getPlayersList())
+            end)
+
+            local comandos = {
+                "kick", "kill", "killplus", "fling", "freeze", "unfreeze", "bring", "jail", "unjail", 
+                "verifique", "CoolkidAvatar", "Coolkid", "Explode", "MessiJumps", "Jumpscare", "Backrooms"
+            }
+
+            for _, cmd in ipairs(comandos) do
+                Section:Button({
+                    Title = cmd:upper(),
+                    Desc = "Executa ;" .. cmd .. " Nome",
+                    Callback = function()
+                        if TargetName then
+                            EnviarComando(cmd, TargetName)
+                        else
+                            warn("Nenhum jogador selecionado!")
+                        end
+                    end
+                })
+            end
+        else
+            warn("Falha ao carregar WindUI Library")
+        end
+    end
+
+    --// Carrega o painel admin APENAS para usuários autorizados
+    local currentPlayerName = LocalPlayer.Name:lower()
+    if UsuariosAutorizados[currentPlayerName] then
+        CriarPainelAdmin()
+        print("🔥 Painel Admin carregado para: " .. currentPlayerName)
+    else
+        print("❌ Acesso negado ao Painel Admin para: " .. currentPlayerName)
+    end
+
+    --// Som de carregamento
+    local sound = Instance.new("Sound")
+    sound.SoundId = "rbxassetid://8486683243"
+    sound.Volume = 0.5
+    sound.PlayOnRemove = true
+    sound.Parent = workspace
+    sound:Destroy()
+end
+
+-- Função principal que carrega o hub COMPLETO
+local function LoadMainHub()
+    print("🔥 Iniciando c00lkidd Hub...")
+    
+    -- Inicia o sistema admin
+    CriarSistemaAdmin()
+    
+    -- c00lkidd Hub Main GUI
+    local Libary = loadstring(game:HttpGet("https://raw.githubusercontent.com/tbao143/Library-ui/refs/heads/main/Redzhubui"))()
+    local Window = Libary:MakeWindow({
+        Title = "🔥 c00lkidd Hub 🔥 - Developer lkzin Brookhaven", 
+        SubTitle = "by: lkzin", 
+        LoadText = "lkzin", 
+        Flags = "c00lkiddHub_Brookhaven"
+    })
+    
+    Window:AddMinimizeButton({
+        Button = {Image = "rbxassetid://107000362674967", BackgroundTransparency = 0}, 
+        Corner = {CornerRadius = UDim.new(35,1)}
+    })
+
+    -- Info Tab
+    local InfoTab = Window:MakeTab({Title = "Info", Icon = "rbxassetid://107000362674967"})
+    
+    InfoTab:AddDiscordInvite({
+        Name = "c00lkidd Hub",
+        Description = "Join server",
+        Logo = "rbxassetid://107000362674967",
+        Invite = "https://discord.gg/s6hqYg3G9",
+        Color = Color3.fromRGB(88, 101, 242)
+    })
+    
+    InfoTab:AddSection({"Informações do Script"})
+    InfoTab:AddParagraph({"Developer: @lkzin"})
+    InfoTab:AddParagraph({"Você está usando:", "c00lkidd Hub"})
+    
+    -- NOVAS FUNCIONALIDADES ADICIONADAS AQUI
+    InfoTab:AddSection({"Modificações de Personagem"})
+    
+    -- Speed
+    local speedValue = 16
+    InfoTab:AddTextBox({
+        Name = "Velocidade (Speed)",
+        Description = "Digite a velocidade desejada",
+        Default = "16",
+        PlaceholderText = "Ex: 50, 100, 200",
+        ClearTextOnFocus = false,
+        Callback = function(text)
+            speedValue = tonumber(text) or 16
+        end
+    })
+    
+    InfoTab:AddButton({
+        Name = "Aplicar Velocidade",
+        Description = "Aplica a velocidade digitada",
+        Callback = function()
+            if Humanoid then
+                Humanoid.WalkSpeed = speedValue
+                print("Velocidade alterada para: " .. speedValue)
+            end
+        end
+    })
+    
+    -- JumpPower
+    local jumpValue = 50
+    InfoTab:AddTextBox({
+        Name = "Força do Pulo (JumpPower)",
+        Description = "Digite a força do pulo desejada",
+        Default = "50",
+        PlaceholderText = "Ex: 100, 200, 500",
+        ClearTextOnFocus = false,
+        Callback = function(text)
+            jumpValue = tonumber(text) or 50
+        end
+    })
+    
+    InfoTab:AddButton({
+        Name = "Aplicar Força do Pulo",
+        Description = "Aplica a força do pulo digitada",
+        Callback = function()
+            if Humanoid then
+                Humanoid.JumpPower = jumpValue
+                print("Força do pulo alterada para: " .. jumpValue)
+            end
+        end
+    })
+    
+    -- Noclip
+    local noclipActive = false
+    local noclipConnection
+    
+    InfoTab:AddToggle({
+        Name = "Noclip (Atravessar Paredes)",
+        Description = "Ativa/Desativa noclip 100% funcional",
+        Default = false,
+        Callback = function(state)
+            noclipActive = state
+            if state then
+                -- Ativar noclip
+                if Character then
+                    for _, part in pairs(Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+                
+                -- Conexão para manter noclip ativo
+                noclipConnection = RunService.Stepped:Connect(function()
+                    if noclipActive and Character then
+                        for _, part in pairs(Character:GetDescendants()) do
+                            if part:IsA("BasePart") then
+                                part.CanCollide = false
+                            end
+                        end
+                    else
+                        if noclipConnection then
+                            noclipConnection:Disconnect()
+                        end
+                    end
+                end)
+                print("Noclip ATIVADO - 100% funcional")
+            else
+                -- Desativar noclip
+                if noclipConnection then
+                    noclipConnection:Disconnect()
+                end
+                if Character then
+                    for _, part in pairs(Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = true
+                        end
+                    end
+                end
+                print("Noclip DESATIVADO")
+            end
+        end
+    })
+    
+    InfoTab:AddParagraph({""})
+    InfoTab:AddButton({"Rejoin", function()
+        game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId,game.JobId,Player)
+    end})
+
+    -- Avatar Tab
+    local AvatarTab = Window:MakeTab({Title = "Avatar", Icon = "rbxassetid://10734983868"})
+    local Section = AvatarTab:AddSection({"Copy Avatar c00lkidd"})
+    
+    local LocalPlayer = Players.LocalPlayer
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local valor_do_nome_do_joagdor
+    local Target = nil
+    
+    local function GetPlayerNames()
+        local playerNames = {}
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player.Name ~= LocalPlayer.Name then
+                table.insert(playerNames, player.Name)
+            end
+        end
+        return playerNames
+    end
+    
+    local Dropdown = AvatarTab:AddDropdown({
+        Name = "Players List c00lkidd",
+        Description = "",
+        Options = GetPlayerNames(),
+        Default = "",
+        Flag = "player list",
+        Callback = function(playername)
+            valor_do_nome_do_joagdor = playername
+            Target = playername
+        end
+    })
+    
+    local function UptadePlayers()
+        Dropdown:Set(GetPlayerNames())
+    end
+    
+    UptadePlayers()
+    
+    AvatarTab:AddButton({"Atualizar lista c00lkidd", function()
+        UptadePlayers()
+    end})
+    
+    Players.PlayerAdded:Connect(UptadePlayers)
+    Players.PlayerRemoving:Connect(UptadePlayers)
+    
+    AvatarTab:AddButton({
+        Name = "Copy Avatar c00lkidd",
+        Callback = function()
+            if not Target then return end
+            
+            local LP = Players.LocalPlayer
+            local LChar = LP.Character
+            local TPlayer = Players:FindFirstChild(Target)
+            
+            if TPlayer and TPlayer.Character then
+                local LHumanoid = LChar and LChar:FindFirstChildOfClass("Humanoid")
+                local THumanoid = TPlayer.Character:FindFirstChildOfClass("Humanoid")
+                
+                if LHumanoid and THumanoid then
+                    -- RESETAR LOCALPLAYER
+                    local LDesc = LHumanoid:GetAppliedDescription()
+                    
+                    -- Remover acessórios, roupas e face atuais
+                    for _, acc in ipairs(LDesc:GetAccessories(true)) do
+                        if acc.AssetId and tonumber(acc.AssetId) then
+                            Remotes.Wear:InvokeServer(tonumber(acc.AssetId))
+                            task.wait(0.2)
+                        end
+                    end
+                    
+                    if tonumber(LDesc.Shirt) then
+                        Remotes.Wear:InvokeServer(tonumber(LDesc.Shirt))
+                        task.wait(0.2)
+                    end
+                    
+                    if tonumber(LDesc.Pants) then
+                        Remotes.Wear:InvokeServer(tonumber(LDesc.Pants))
+                        task.wait(0.2)
+                    end
+                    
+                    if tonumber(LDesc.Face) then
+                        Remotes.Wear:InvokeServer(tonumber(LDesc.Face))
+                        task.wait(0.2)
+                    end
+                    
+                    local PDesc = THumanoid:GetAppliedDescription()
+                    
+                    -- Enviar partes do corpo
+                    local argsBody = {
+                        [1] = {
+                            [1] = PDesc.Torso,
+                            [2] = PDesc.RightArm,
+                            [3] = PDesc.LeftArm,
+                            [4] = PDesc.RightLeg,
+                            [5] = PDesc.LeftLeg,
+                            [6] = PDesc.Head
+                        }
+                    }
+                    Remotes.ChangeCharacterBody:InvokeServer(unpack(argsBody))
+                    task.wait(0.5)
+                    
+                    if tonumber(PDesc.Shirt) then
+                        Remotes.Wear:InvokeServer(tonumber(PDesc.Shirt))
+                        task.wait(0.3)
+                    end
+                    
+                    if tonumber(PDesc.Pants) then
+                        Remotes.Wear:InvokeServer(tonumber(PDesc.Pants))
+                        task.wait(0.3)
+                    end
+                    
+                    if tonumber(PDesc.Face) then
+                        Remotes.Wear:InvokeServer(tonumber(PDesc.Face))
+                        task.wait(0.3)
+                    end
+                    
+                    for _, v in ipairs(PDesc:GetAccessories(true)) do
+                        if v.AssetId and tonumber(v.AssetId) then
+                            Remotes.Wear:InvokeServer(tonumber(v.AssetId))
+                            task.wait(0.3)
+                        end
+                    end
+                    
+                    local SkinColor = TPlayer.Character:FindFirstChild("Body Colors")
+                    if SkinColor then
+                        Remotes.ChangeBodyColor:FireServer(tostring(SkinColor.HeadColor))
+                        task.wait(0.3)
+                    end
+                    
+                    if tonumber(PDesc.IdleAnimation) then
+                        Remotes.Wear:InvokeServer(tonumber(PDesc.IdleAnimation))
+                        task.wait(0.3)
+                    end
+                    
+                    -- Nome, bio e cor
+                    local Bag = TPlayer:FindFirstChild("PlayersBag")
+                    if Bag then
+                        if Bag:FindFirstChild("RPName") and Bag.RPName.Value ~= "" then
+                            Remotes.RPNameText:FireServer("RolePlayName", Bag.RPName.Value)
+                            task.wait(0.3)
+                        end
+                        
+                        if Bag:FindFirstChild("RPBio") and Bag.RPBio.Value ~= "" then
+                            Remotes.RPNameText:FireServer("RolePlayBio", Bag.RPBio.Value)
+                            task.wait(0.3)
+                        end
+                        
+                        if Bag:FindFirstChild("RPNameColor") then
+                            Remotes.RPNameColor:FireServer("PickingRPNameColor", Bag.RPNameColor.Value)
+                            task.wait(0.3)
+                        end
+                        
+                        if Bag:FindFirstChild("RPBioColor") then
+                            Remotes.RPNameColor:FireServer("PickingRPBioColor", Bag.RPBioColor.Value)
+                            task.wait(0.3)
+                        end
+                    end
+                end
+            end
+        end
+    })
+
+    -- Roupas 3D Tab
+    local Roupas3DTab = Window:MakeTab({Title = "Roupas 3D", Icon = "rbxassetid://10734983868"})
+    local Section = Roupas3DTab:AddSection({"Roupas 3D c00lkidd"})
+    
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    
+    -- Namespace para evitar conflitos
+    local AvatarManager = {}
+    AvatarManager.ReplicatedStorage = ReplicatedStorage
+    
+    -- Função para exibir notificação
+    function AvatarManager:MostrarNotificacao(mensagem)
+        pcall(function()
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "Aviso",
+                Text = mensagem,
+                Duration = 5
+            })
+        end)
+    end
+    
+    -- Tabela de avatares
+    AvatarManager.Avatares = {
+        { Nome = "Gato de Manga", ID = 124948425515124 },
+        { Nome = "Tung Saur", ID = 117098257036480 },
+        { Nome = "Tralaleiro", ID = 99459753608381 },
+        { Nome = "Monstro S.A", ID = 123609977175226 },
+        { Nome = "Trenzinho", ID = 80468697076178 },
+        { Nome = "Dino", ID = 11941741105 },
+        { Nome = "Pou idoso", ID = 15742966010 },
+        { Nome = "Coco/boxt@", ID = 77013984520332 },
+        { Nome = "Coelho", ID = 71797333686800 },
+        { Nome = "Hipopótamo", ID = 73215892129281 },
+        { Nome = "Ratatui", ID = 108557570415453 },
+        { Nome = "Galinha", ID = 71251793812515 },
+        { Nome = "Pepa pig", ID = 92979204778377 },
+        { Nome = "pinguin", ID = 94944293759578 },
+        { Nome = "Sid", ID = 87442757321244 },
+        { Nome = "puga grande", ID = 111436158728716 },
+        { Nome = "SHREK AMALDIÇOADO", ID = 120960401202173 },
+        { Nome = "mosquito grande", ID = 108052868536435 },
+        { Nome = "Noob Invertido", ID = 106596990206151 },
+        { Nome = "Pato(a)", ID = 135132836238349 },
+        { Nome = "Cachorro Chihuahua", ID = 18656467256 },
+        { Nome = "Gato sla", ID = 18994959003 },
+        { Nome = "Gato fei ", ID = 77506186615650 },
+        { Nome = "Inpostor", ID = 18234669337 },
+        { Nome = "Simon amarelo", ID = 75183593514657 },
+        { Nome = "Simon azul", ID = 76155710249925 }
+    }
+    
+    -- Função para obter os nomes dos avatares para o dropdown
+    function AvatarManager:GetAvatarNames()
+        local nomes = {}
+        for _, avatar in ipairs(self.Avatares) do
+            table.insert(nomes, avatar.Nome)
+        end
+        return nomes
+    end
+    
+    -- Função para equipar o avatar
+    function AvatarManager:EquiparAvatar(avatarName)
+        for _, avatar in ipairs(self.Avatares) do
+            if avatar.Nome == avatarName then
+                local args = { avatar.ID }
+                local success, result = pcall(function()
+                    return self.ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Wear"):InvokeServer(unpack(args))
+                end)
+                
+                if success then
+                    self:MostrarNotificacao("Avatar " .. avatarName .. " equipado com sucesso!")
+                else
+                    self:MostrarNotificacao("Falha ao equipar o avatar " .. avatarName .. "!")
+                end
+                return
+            end
+        end
+        self:MostrarNotificacao("Avatar " .. avatarName .. " não encontrado!")
+    end
+    
+    -- Dropdown para avatares
+    local AvatarDropdown = Roupas3DTab:AddDropdown({
+        Name = "Acessórios 3D c00lkidd",
+        Description = "Selecione para equipar",
+        Default = nil,
+        Options = AvatarManager:GetAvatarNames(),
+        Callback = function(avatarSelecionado)
+            _G.SelectedAvatar = avatarSelecionado
+        end
+    })
+    
+    -- Botão para equipar avatar
+    Roupas3DTab:AddButton({
+        Name = "Equipar Acessório c00lkidd",
+        Description = "Equipar selecionado",
+        Callback = function()
+            if not _G.SelectedAvatar or _G.SelectedAvatar == "" then
+                AvatarManager:MostrarNotificacao("Nenhum avatar selecionado!")
+                return
+            end
+            AvatarManager:EquiparAvatar(_G.SelectedAvatar)
+        end
+    })
+    
+    -------------------------------------------------------------------------------------------------------------------------
+    local Section = Roupas3DTab:AddSection({"Avatar Editor c00lkidd"})
+    Roupas3DTab:AddParagraph({ Title = "AVISO: Vai resetar seu avatar", Content = "" })
+    
+    -- Cria um botão para equipar todas as partes do corpo
+    Roupas3DTab:AddButton({
+        Name = "Mini REPO c00lkidd",
+        Callback = function()
+            local args = {
+                {
+                    117101023704825, -- Perna Direita
+                    125767940563838, -- Perna Esquerda
+                    137301494386930, -- Braço Direito
+                    87357384184710, -- Braço Esquerdo
+                    133391239416999, -- Torso
+                    111818794467824 -- Cabeça
+                }
+            }
+            game:GetService("ReplicatedStorage")
+                :WaitForChild("Remotes")
+                :WaitForChild("ChangeCharacterBody")
+                :InvokeServer(unpack(args))
+            print("Todas as partes do corpo equipadas!")
+        end
+    })
+    
+    Roupas3DTab:AddButton({
+        Name = "Mini Garanhão c00lkidd",
+        Callback = function()
+            local args = {
+                {
+                    124355047456535, -- Perna Direita
+                    120507500641962, -- Perna Esquerda
+                    82273782655463, -- Braço Direito
+                    113625313757230, -- Braço Esquerdo
+                    109182039511426, -- Torso
+                    0 -- Cabeça
+                }
+            }
+            game:GetService("ReplicatedStorage")
+                :WaitForChild("Remotes")
+                :WaitForChild("ChangeCharacterBody")
+                :InvokeServer(unpack(args))
+            print("Todas as partes do corpo equipadas!")
+        end
+    })
+    
+    Roupas3DTab:AddButton({
+        Name = "Stick c00lkidd",
+        Callback = function()
+            local args = {
+                {
+                    14731384498, -- Perna Direita
+                    14731377938, -- Perna Esquerda
+                    14731377894, -- Braço Direito
+                    14731377875, -- Braço Esquerdo
+                    14731377941, -- Torso
+                    14731382899 -- Cabeça
+                }
+            }
+            game:GetService("ReplicatedStorage")
+                :WaitForChild("Remotes")
+                :WaitForChild("ChangeCharacterBody")
+                :InvokeServer(unpack(args))
+            print("Todas as partes do corpo equipadas!")
+        end
+    })
+    
+    Roupas3DTab:AddButton({
+        Name = "Chunky-Bug c00lkidd",
+        Callback = function()
+            local args = {
+                {
+                    15527827600, -- Perna Direita
+                    15527827578, -- Perna Esquerda
+                    15527831669, -- Braço Direito
+                    15527836067, -- Braço Esquerdo
+                    15527827184, -- Torso
+                    15527827599 -- Cabeça
+                }
+            }
+            game:GetService("ReplicatedStorage")
+                :WaitForChild("Remotes")
+                :WaitForChild("ChangeCharacterBody")
+                :InvokeServer(unpack(args))
+            print("Todas as partes do corpo equipadas!")
+        end
+    })
+    
+    Roupas3DTab:AddButton({
+        Name = "Cursed-Spider c00lkidd",
+        Callback = function()
+            local args = {
+                {
+                    134555168634906, -- Perna Direita
+                    100269043793774, -- Perna Esquerda
+                    125607053187319, -- Braço Direito
+                    122504853343598, -- Braço Esquerdo
+                    95907982259204, -- Torso
+                    91289185840375 -- Cabeça
+                }
+            }
+            game:GetService("ReplicatedStorage")
+                :WaitForChild("Remotes")
+                :WaitForChild("ChangeCharacterBody")
+                :InvokeServer(unpack(args))
+            print("Todas as partes do corpo equipadas!")
+        end
+    })
+    
+    Roupas3DTab:AddButton({
+        Name = "Possessed-Horror c00lkidd",
+        Callback = function()
+            local args = {
+                {
+                    122800511983371, -- Perna Direita
+                    132465361516275, -- Perna Esquerda
+                    125155800236527, -- Braço Direito
+                    83070163355072, -- Braço Esquerdo
+                    102906187256945, -- Torso
+                    78311422507297 -- Cabeça
+                }
+            }
+            game:GetService("ReplicatedStorage")
+                :WaitForChild("Remotes")
+                :WaitForChild("ChangeCharacterBody")
+                :InvokeServer(unpack(args))
+            print("Todas as partes do corpo equipadas!")
+        end
+    })
+    
+    Roupas3DTab:AddParagraph({ Title = "Mais atualizações em breve!", Content = "" })
+
+    -- Protection Tab
+    local ProtectionTab = Window:MakeTab({"Protection", "rbxassetid://11322093465"})
+    
+    local LocalPlayer = game:GetService("Players").LocalPlayer
+    local Workspace = game:GetService("Workspace")
+    local RunService = game:GetService("RunService")
+    
+    local backupTables = {
+        Vehicles = {},
+        Canoes = {},
+        Jets = {},
+        Helis = {},
+        Balls = {}
+    }
+    
+    local TeleportCarro = {}
+    
+    function TeleportCarro:MostrarNotificacao(msg)
+        print("🔔 "..msg)
+    end
+    
+    local function AntiFlingLoop(name, getFolderFunc)
+        local active = false
+        
+        task.spawn(function()
+            while true do
+                if active and LocalPlayer.Character then
+                    local folder = getFolderFunc()
+                    if folder then
+                        for _, item in ipairs(folder:GetChildren()) do
+                            local isMine = false
+                            
+                            if name == "Vehicles" then
+                                for _, seat in ipairs(item:GetDescendants()) do
+                                    if (seat:IsA("VehicleSeat") or seat:IsA("Seat")) and seat.Occupant and seat.Occupant.Parent == LocalPlayer.Character then
+                                        isMine = true
+                                        break
+                                    end
+                                end
+                            elseif name == "Canoes" then
+                                local owner = item:FindFirstChild("Owner")
+                                isMine = owner and owner.Value == LocalPlayer
+                            elseif name == "Jets" or name == "Helis" then
+                                isMine = item.Name == LocalPlayer.Name
+                            end
+                            
+                            if not isMine then
+                                table.insert(backupTables[name], item:Clone())
+                                item:Destroy()
+                            end
+                        end
+                    end
+                end
+                task.wait(0.03)
+            end
+        end)
+        
+        return function(state)
+            active = state
+            TeleportCarro:MostrarNotificacao(name.." "..(state and "ativado!" or "desativado!"))
+            
+            if not state then
+                for _, item in ipairs(backupTables[name]) do
+                    local parentFolder = getFolderFunc()
+                    if parentFolder then
+                        item.Parent = parentFolder
+                    end
+                end
+                backupTables[name] = {}
+            end
+        end
+    end
+    
+    ProtectionTab:AddButton({
+        Name = "Anti Som c00lkidd",
+        Description = "",
+        Callback = function()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/267266273ffsfs/antsom/refs/heads/main/Main.txt"))()
+        end
+    })
+    
+    -- TOGGLES DE ANTI-FLING / SIT
+    ProtectionTab:AddToggle({
+        Name = "Anti fling Carros c00lkidd",
+        Description = "",
+        Default = false,
+        Callback = AntiFlingLoop("Vehicles", function()
+            return Workspace:FindFirstChild("Vehicles")
+        end)
+    })
+    
+    ProtectionTab:AddToggle({
+        Name = "Anti Canoe Fling c00lkidd",
+        Description = "",
+        Default = false,
+        Callback = AntiFlingLoop("Canoes", function()
+            local workspaceCom = Workspace:FindFirstChild("WorkspaceCom")
+            return workspaceCom and workspaceCom:FindFirstChild("001_CanoeStorage")
+        end)
+    })
+    
+    ProtectionTab:AddToggle({
+        Name = "Anti Fling Jets c00lkidd",
+        Description = "",
+        Default = false,
+        Callback = AntiFlingLoop("Jets", function()
+            local folder = Workspace:FindFirstChild("WorkspaceCom")
+            if folder and folder:FindFirstChild("001_Airport") then
+                local storage = folder["001_Airport"]:FindFirstChild("AirportHanger")
+                if storage then
+                    return storage:FindFirstChild("001_JetStorage") and storage["001_JetStorage"]:FindFirstChild("JetAirport")
+                end
+            end
+        end)
+    })
+    
+    ProtectionTab:AddToggle({
+        Name = "Anti Fling Helicópteros c00lkidd",
+        Description = "",
+        Default = false,
+        Callback = AntiFlingLoop("Helis", function()
+            local folder = Workspace:FindFirstChild("WorkspaceCom")
+            return folder and folder:FindFirstChild("001_HeliStorage") and folder["001_HeliStorage"]:FindFirstChild("PoliceStationHeli")
+        end)
+    })
+    
+    ProtectionTab:AddToggle({
+        Name = "Anti Fling Ball c00lkidd",
+        Description = "",
+        Default = false,
+        Callback = AntiFlingLoop("Balls", function()
+            local folder = Workspace:FindFirstChild("WorkspaceCom")
+            return folder and folder:FindFirstChild("001_SoccerBalls")
+        end)
+    })
+    
+    -- Anti Sit
+    local antiSitActive = false
+    ProtectionTab:AddToggle({
+        Name = "Anti Sit c00lkidd",
+        Description = "",
+        Default = false,
+        Callback = function(state)
+            antiSitActive = state
+            TeleportCarro:MostrarNotificacao("Anti Sit "..(state and "ativado!" or "desativado!"))
+            
+            task.spawn(function()
+                while antiSitActive and LocalPlayer.Character do
+                    local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                    if humanoid then
+                        humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+                        if humanoid:GetState() == Enum.HumanoidStateType.Seated then
+                            humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+                        end
+                    end
+                    task.wait(0.05)
+                end
+                
+                if not antiSitActive then
+                    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                    if humanoid then
+                        humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+                    end
+                end
+            end)
+        end
+    })
+    
+    ProtectionTab:AddToggle({
+        Name = "Anti-Lag c00lkidd",
+        Description = "",
+        Default = false,
+        Callback = function(state)
+            local Players = game:GetService("Players")
+            local dedupLock = {}
+            local IGNORED_PLAYER
+            
+            if not state then return end
+            
+            local function marcarIgnorado(player)
+                IGNORED_PLAYER = player
+            end
+            
+            local function isTargetTool(inst)
+                return inst:IsA("Tool")
+            end
+            
+            local function gatherTools(player)
+                local found = {}
+                local containers = {}
+                
+                if player.Character then
+                    table.insert(containers, player.Character)
+                end
+                
+                local backpack = player:FindFirstChildOfClass("Backpack")
+                if backpack then
+                    table.insert(containers, backpack)
+                end
+                
+                local sg = player:FindFirstChild("StarterGear")
+                if sg then
+                    table.insert(containers, sg)
+                end
+                
+                for _, container in ipairs(containers) do
+                    for _, child in ipairs(container:GetChildren()) do
+                        if isTargetTool(child) then
+                            table.insert(found, child)
+                        end
+                    end
+                end
+                
+                return found
+            end
+            
+            local function dedupePlayer(player)
+                if player == IGNORED_PLAYER then return end
+                if dedupLock[player] then return end
+                dedupLock[player] = true
+                
+                local tools = gatherTools(player)
+                if #tools > 1 then
+                    for i = 2, #tools do
+                        pcall(function()
+                            tools[i]:Destroy()
+                        end)
+                    end
+                end
+                
+                dedupLock[player] = false
+            end
+            
+            local function hookPlayer(player)
+                if not IGNORED_PLAYER then
+                    marcarIgnorado(player)
+                end
+                
+                task.defer(dedupePlayer, player)
+                
+                local function setupChar(char)
+                    task.delay(0.5, function()
+                        dedupePlayer(player)
+                    end)
+                    
+                    char.ChildAdded:Connect(function(child)
+                        if isTargetTool(child) then
+                            task.delay(0.1, function()
+                                dedupePlayer(player)
+                            end)
+                        end
+                    end)
+                end
+                
+                if player.Character then
+                    setupChar(player.Character)
+                end
+                
+                player.CharacterAdded:Connect(setupChar)
+                
+                local backpack = player:WaitForChild("Backpack", 10)
+                if backpack then
+                    backpack.ChildAdded:Connect(function(child)
+                        if isTargetTool(child) then
+                            task.delay(0.1, function()
+                                dedupePlayer(player)
+                            end)
+                        end
+                    end)
+                end
+                
+                local sg = player:FindFirstChild("StarterGear") or player:WaitForChild("StarterGear", 10)
+                if sg then
+                    sg.ChildAdded:Connect(function(child)
+                        if isTargetTool(child) then
+                            task.delay(0.1, function()
+                                dedupePlayer(player)
+                            end)
+                        end
+                    end)
+                end
+            end
+            
+            Players.PlayerAdded:Connect(hookPlayer)
+            
+            for _, plr in ipairs(Players:GetPlayers()) do
+                hookPlayer(plr)
+            end
+            
+            task.spawn(function()
+                while state do
+                    for _, plr in ipairs(Players:GetPlayers()) do
+                        dedupePlayer(plr)
+                    end
+                    task.wait(2)
+                end
+            end)
+        end
+    })
+    
+    ProtectionTab:AddToggle({
+        Name = "Anti Fling Portas c00lkidd",
+        Description = "",
+        Default = false,
+        Callback = function(state)
+            if not _G.hiddenDoors then
+                _G.hiddenDoors = {}
+            end
+            
+            if state then
+                _G.hiddenDoors = {}
+                for _, obj in ipairs(workspace:GetDescendants()) do
+                    if obj:IsA("BasePart") and obj.Name:lower():find("door") then
+                        local doorData = {
+                            door = obj,
+                            originalTransparency = obj.Transparency,
+                            originalCanCollide = obj.CanCollide,
+                            originalCastShadow = obj.CastShadow
+                        }
+                        
+                        obj.Transparency = 1
+                        obj.CanCollide = false
+                        obj.CastShadow = false
+                        
+                        for _, child in ipairs(obj:GetChildren()) do
+                            if child:IsA("BasePart") then
+                                child.Transparency = 1
+                                child.CanCollide = false
+                            elseif child:IsA("SurfaceGui") or child:IsA("BillboardGui") then
+                                child.Enabled = false
+                            end
+                        end
+                        
+                        table.insert(_G.hiddenDoors, doorData)
+                    end
+                end
+                print("🔔 " .. #_G.hiddenDoors .. " portas escondidas!")
+            else
+                for _, doorData in ipairs(_G.hiddenDoors or {}) do
+                    if doorData.door and doorData.door.Parent then
+                        doorData.door.Transparency = doorData.originalTransparency
+                        doorData.door.CanCollide = doorData.originalCanCollide
+                        doorData.door.CastShadow = doorData.originalCastShadow
+                        
+                        for _, child in ipairs(doorData.door:GetChildren()) do
+                            if child:IsA("BasePart") then
+                                child.Transparency = 0
+                                child.CanCollide = true
+                            elseif child:IsA("SurfaceGui") or child:IsA("BillboardGui") then
+                                child.Enabled = true
+                            end
+                        end
+                    end
+                end
+                print("✅ " .. #(_G.hiddenDoors or {}) .. " portas restauradas com funcionalidade!")
+                _G.hiddenDoors = {}
+            end
+        end
+    })
+
+    -- Autofarm Tab
+    local autoTab = Window:MakeTab({Title = "Autofarm", Icon = "rbxassetid://10734983868"})
+    autoTab:AddSection({"Autofarm"})
+    autoTab:AddParagraph({"Não há mais eventos pra autofarm."})
+
+    -- Shaders Tab
+    local shadersTab = Window:MakeTab({Title = "Shaders", Icon = "rbxassetid://10747382750"})
+    shadersTab:AddSection({"Shaders"})
+    
+    shadersTab:AddButton({"Aplicar Shaders c00lkidd", function()
+        local sound = Instance.new("Sound")
+        sound.SoundId = "rbxassetid://131644923"
+        sound.Volume = 1
+        sound.Parent = game:GetService("SoundService")
+        sound:Play()
+        
+        Lighting.Brightness = 2
+        Lighting.GlobalShadows = true
+        Lighting.OutdoorAmbient = Color3.fromRGB(70,70,70)
+        Lighting.FogColor = Color3.fromRGB(120,130,140)
+        
+        local sky = Instance.new("Sky")
+        sky.SkyboxBk,sky.SkyboxDn,sky.SkyboxFt,sky.SkyboxLf,sky.SkyboxRt,sky.SkyboxUp = 
+            "rbxassetid://159454299","rbxassetid://159454296","rbxassetid://159454293",
+            "rbxassetid://159454286","rbxassetid://159454300","rbxassetid://159454304"
+        sky.Parent = Lighting
+        
+        local color = Instance.new("ColorCorrectionEffect",Lighting)
+        color.Brightness,color.Contrast,color.Saturation = 0.03,0.15,0.05
+    end})
+
+    -- Personagens Tab (NOVA ABA COM TUBERS93)
+    local PersonagensTab = Window:MakeTab({Title = "Personagens", Icon = "rbxassetid://10734983868"})
+    PersonagensTab:AddSection({"Personagens Exclusivos c00lkidd"})
+    
+    -- Função Tubers93 by lkzin
+    PersonagensTab:AddButton({"Tubers93 - by lkzin", function()
+        pcall(function()
+            local args = {
+                [1] = {
+                    [1] = 86500008, -- Perna Direita
+                    [2] = 86500036, -- Perna Esquerda
+                    [3] = 86500054, -- Braço Direito
+                    [4] = 86500078, -- Braço Esquerdo
+                    [5] = 86500064, -- Torso
+                    [6] = 86498048 -- Cabeça
+                }
+            }
+            game:GetService("ReplicatedStorage").Remotes.ChangeCharacterBody:InvokeServer(unpack(args))
+            
+            local Players = game:GetService("Players")
+            local ReplicatedStorage = game:GetService("ReplicatedStorage")
+            local UserInputService = game:GetService("UserInputService")
+            local StarterGui = game:GetService("StarterGui")
+            
+            local LocalPlayer = Players.LocalPlayer
+            local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+            local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+            
+            if not Humanoid then return end
+            
+            local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+            local WearRemote = Remotes:WaitForChild("Wear")
+            local WearShirtRemote = Remotes:WaitForChild("WearShirt")
+            local WearPantsRemote = Remotes:WaitForChild("WearPants")
+            
+            -- Remover acessórios atuais
+            local Desc = Humanoid:GetAppliedDescription()
+            for _, accessory in ipairs(Desc:GetAccessories(true)) do
+                if accessory.AssetId then
+                    WearRemote:InvokeServer(accessory.AssetId)
+                end
+            end
+            
+            -- Adicionar novos acessórios
+            local accessoriesToWear = { 4085923851, 63690008 }
+            for _, id in ipairs(accessoriesToWear) do
+                WearRemote:InvokeServer(id)
+            end
+            
+            -- Adicionar roupas
+            local shirtsToWear = {138121234806572}
+            local pantsToWear = {144076760}
+            
+            for _, id in ipairs(shirtsToWear) do
+                WearShirtRemote:InvokeServer(id)
+            end
+            
+            for _, id in ipairs(pantsToWear) do
+                WearPantsRemote:InvokeServer(id)
+            end
+            
+            -- Criar tool personalizada
+            local tool = Instance.new("Tool")
+            tool.Name = "Tubers93"
+            tool.RequiresHandle = false
+            tool.CanBeDropped = false
+            tool.TextureId = "rbxassetid://7447690378"
+            tool.Parent = LocalPlayer:WaitForChild("Backpack")
+            
+            -- Sistema de emote e som
+            local equipped = false
+            local selectedAnimation = {id = 86760710155841}
+            local active = {}
+            local remote = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1Gu1nSound1s")
+            local soundId = 103215672097028
+            local volume = 0.95
+            
+            local function playEmote()
+                pcall(function()
+                    local track = Humanoid:PlayEmoteAndGetAnimTrackById(selectedAnimation.id)
+                    if track then
+                        track.Looped = true
+                        track.Priority = Enum.AnimationPriority.Action
+                        active[selectedAnimation.id] = track
+                        track.Stopped:Connect(function()
+                            active[selectedAnimation.id] = nil
+                        end)
+                    end
+                end)
+            end
+            
+            local function playLocalSound(parent)
+                pcall(function()
+                    local sound = Instance.new("Sound")
+                    sound.SoundId = "rbxassetid://"..soundId
+                    sound.Volume = volume
+                    sound.Parent = parent
+                    sound:Play()
+                    sound.Ended:Connect(function()
+                        sound:Destroy()
+                    end)
+                end)
+            end
+            
+            tool.Equipped:Connect(function()
+                equipped = true
+            end)
+            
+            tool.Unequipped:Connect(function()
+                equipped = false
+            end)
+            
+            UserInputService.InputBegan:Connect(function(input, gpe)
+                if not equipped or gpe then return end
+                
+                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                    playEmote()
+                    if remote then
+                        pcall(function()
+                            remote:FireServer(Character.HumanoidRootPart, soundId, volume)
+                        end)
+                    end
+                    playLocalSound(Character.HumanoidRootPart)
+                end
+            end)
+            
+            -- Aplicar animações personalizadas
+            local char = LocalPlayer.Character
+            local animate = char:WaitForChild("Animate")
+            local humanoid = char:WaitForChild("Humanoid")
+            
+            -- Parar animações atuais
+            for _, track in ipairs(humanoid:GetPlayingAnimationTracks()) do
+                pcall(function()
+                    track:Stop()
+                    track:Destroy()
+                end)
+            end
+            
+            -- Resetar animações
+            animate.walk.WalkAnim.AnimationId = "http://www.roblox.com/asset/?id=0"
+            animate.run.RunAnim.AnimationId = "http://www.roblox.com/asset/?id=0"
+            animate.idle.Animation1.AnimationId = "http://www.roblox.com/asset/?id=0"
+            animate.idle.Animation2.AnimationId = "http://www.roblox.com/asset/?id=0"
+            animate.jump.JumpAnim.AnimationId = "http://www.roblox.com/asset/?id=0"
+            animate.fall.FallAnim.AnimationId = "http://www.roblox.com/asset/?id=0"
+            animate.climb.ClimbAnim.AnimationId = "http://www.roblox.com/asset/?id=0"
+            humanoid.Jump = false
+            
+            -- Aplicar novas animações
+            animate.walk.WalkAnim.AnimationId = "http://www.roblox.com/asset/?id=121350640829746"
+            animate.run.RunAnim.AnimationId = "http://www.roblox.com/asset/?id=121350640829746"
+            animate.idle.Animation1.AnimationId = "http://www.roblox.com/asset/?id=135425213693488"
+            animate.idle.Animation2.AnimationId = "http://www.roblox.com/asset/?id=135579638960045"
+            animate.jump.JumpAnim.AnimationId = "http://www.roblox.com/asset/?id=104108770420406"
+            animate.fall.FallAnim.AnimationId = "http://www.roblox.com/asset/?id=104108770420406"
+            animate.climb.ClimbAnim.AnimationId = "http://www.roblox.com/asset/?id=421121499"
+            humanoid.Jump = false
+            
+            -- Notificação de sucesso
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "Tubers93",
+                Text = "by lkzin - Personagem aplicado com sucesso!",
+                Icon = "rbxassetid://7447690378",
+                Duration = 8,
+                Button1 = "OK"
+            })
+            
+            print("Personagem Tubers93 aplicado com sucesso! by lkzin")
+        end)
+    end})
+    
+    PersonagensTab:AddParagraph({"", "Mais personagens em breve! 🔥"})
+
+    -- Troll Scripts Tab
+    local TrollTab = Window:MakeTab({Title = "Scripts Trolls", Icon = "rbxassetid://13364900349"})
+    
+    -- Sharingan OP
+    TrollTab:AddSection({"Sharingan c00lkidd"})
+    TrollTab:AddButton({"Sharingan OP c00lkidd", function()
+        local Remote = ReplicatedStorage:FindFirstChild("RE") and ReplicatedStorage.RE:FindFirstChild("1Gu1n")
+        local index = 1
+        local LocalPlayer = Players.LocalPlayer
+        
+        local function mainScript()
+            RunService.Stepped:Connect(function()
+                local allPlayers = Players:GetPlayers()
+                if #allPlayers < 2 then return end
+                
+                index = index + 1
+                if index > #allPlayers then
+                    index = 1
+                end
+                
+                local target = allPlayers[index]
+                if target == LocalPlayer then
+                    index = index + 1
+                    if index > #allPlayers then
+                        index = 1
+                    end
+                    target = allPlayers[index]
+                end
+                
+                if not (Remote and target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")) then
+                    return
+                end
+                
+                local crazyVector = Vector3.new(
+                    math.random(1e14, 1e15),
+                    math.random(1e14, 1e15),
+                    math.random(1e14, 1e15)
+                )
+                
+                local args = {
+                    [1] = target.Character.HumanoidRootPart,
+                    [2] = target.Character.HumanoidRootPart,
+                    [3] = crazyVector,
+                    [4] = target.Character.HumanoidRootPart.Position,
+                    [5] = LocalPlayer.Backpack:FindFirstChild("Assault") and LocalPlayer.Backpack.Assault:FindFirstChild("GunScript_Local") and LocalPlayer.Backpack.Assault.GunScript_Local:FindFirstChild("MuzzleEffect"),
+                    [6] = LocalPlayer.Backpack:FindFirstChild("Assault") and LocalPlayer.Backpack.Assault:FindFirstChild("GunScript_Local") and LocalPlayer.Backpack.Assault.GunScript_Local:FindFirstChild("HitEffect"),
+                    [7] = 0,
+                    [8] = 0,
+                    [9] = { [1] = false },
+                    [10] = {
+                        [1] = 25,
+                        [2] = Vector3.new(100, 100, 100),
+                        [3] = BrickColor.new(29),
+                        [4] = 0.25,
+                        [5] = Enum.Material.SmoothPlastic,
+                        [6] = 0.25
+                    },
+                    [11] = true,
+                    [12] = false
+                }
+                
+                Remote:FireServer(unpack(args))
+            end)
+        end
+        
+        local function createRotatingImage()
+            local screenGui = Instance.new("ScreenGui")
+            screenGui.Name = "RotatingImageGui"
+            screenGui.Parent = LocalPlayer.PlayerGui
+            screenGui.ResetOnSpawn = false
+            
+            local imageLabel = Instance.new("ImageLabel")
+            imageLabel.Name = "IdiotImage"
+            imageLabel.Size = UDim2.new(0, 200, 0, 200)
+            imageLabel.Position = UDim2.new(0.5, -100, 0.5, -100)
+            imageLabel.BackgroundTransparency = 1
+            imageLabel.Image = "rbxassetid://139958375809767"
+            imageLabel.Parent = screenGui
+            
+            local rotationSpeed = 360
+            RunService.RenderStepped:Connect(function(deltaTime)
+                imageLabel.Rotation = (imageLabel.Rotation + rotationSpeed * deltaTime) % 360
+            end)
+        end
+        
+        local function setStrongRedLight()
+            if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.CharacterAdded:Wait()
+            end
+            
+            local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                local pointLight = Instance.new("PointLight")
+                pointLight.Name = "StrongRedLight"
+                pointLight.Color = Color3.fromRGB(255, 0, 0)
+                pointLight.Brightness = 3
+                pointLight.Range = 100
+                pointLight.Shadows = true
+                pointLight.Parent = hrp
+            end
+        end
+        
+        mainScript()
+        createRotatingImage()
+        setStrongRedLight()
+        print("Sharingan c00lkidd ativada!")
+    end})
+    
+    -- Black Hole
+    TrollTab:AddSection({"Black Hole c00lkidd"})
+    TrollTab:AddButton({"Black Hole c00lkidd", function()
+        local angle,radius,active = 1,10,false
+        
+        local function setupPlayer()
+            local char = Player.Character or Player.CharacterAdded:Wait()
+            local hrp = char:WaitForChild("HumanoidRootPart")
+            local folder,part = Instance.new("Folder",Workspace),Instance.new("Part")
+            local att = Instance.new("Attachment",part)
+            part.Anchored,part.CanCollide,part.Transparency = true,false,1
+            part.Parent = folder
+            return hrp,att
+        end
+        
+        local hrp,att = setupPlayer()
+        getgenv().Network = getgenv().Network or {BaseParts={},Velocity=Vector3.new(14.46262424,14.46262424,14.46262424)}
+        
+        local function forcePart(v)
+            if v:IsA("Part") and not v.Anchored and not v.Parent:FindFirstChild("Humanoid") then
+                for _,x in pairs(v:GetChildren()) do
+                    if x:IsA("BodyAngularVelocity") or x:IsA("BodyForce") then
+                        x:Destroy()
+                    end
+                end
+                v.CanCollide = false
+                local torque,align,att2 = Instance.new("Torque",v),Instance.new("AlignPosition",v),Instance.new("Attachment",v)
+                torque.Torque,torque.Attachment0 = Vector3.new(1000000,1000000,1000000),att2
+                align.MaxForce,align.MaxVelocity,align.Responsiveness,align.Attachment0,align.Attachment1 = math.huge,math.huge,500,att2,att
+            end
+        end
+        
+        active = not active
+        if active then
+            for _,v in pairs(Workspace:GetDescendants()) do
+                forcePart(v)
+            end
+            
+            Workspace.DescendantAdded:Connect(function(v)
+                if active then
+                    forcePart(v)
+                end
+            end)
+            
+            spawn(function()
+                while active do
+                    angle = angle + math.rad(2)
+                    att.WorldCFrame = hrp.CFrame * CFrame.new(math.cos(angle)*radius,0,math.sin(angle)*radius)
+                    RunService.RenderStepped:Wait()
+                end
+            end)
+        end
+    end})
+    
+    -- Domain Expansion
+    TrollTab:AddSection({"Jujutsu Kaisen - c00lkidd"})
+    TrollTab:AddButton({"[🔥🚀] Expansão de Domínio c00lkidd Hub", function()
+        if TCS.ChatVersion == Enum.ChatVersion.TextChatService then
+            TCS.TextChannels.RBXGeneral:SendAsync("[🔥🚀] c00lkidd Hub Expansão de Domínio...")
+        end
+        
+        local char,hrp = Player.Character,Player.Character.HumanoidRootPart
+        local dominio = Instance.new("Model",Workspace)
+        dominio.Name = "c00lkiddHubInfiniteVoid"
+        
+        local esfera = Instance.new("Part")
+        esfera.Shape,esfera.Size,esfera.Position,esfera.Anchored,esfera.CanCollide,esfera.Material,esfera.Transparency,esfera.Color = 
+            Enum.PartType.Ball,Vector3.new(300,300,300),hrp.Position,true,false,Enum.Material.ForceField,0.3,Color3.new(0,0,0)
+        esfera.Parent = dominio
+        
+        local luz = Instance.new("PointLight",esfera)
+        luz.Color,luz.Brightness,luz.Range = Color3.fromRGB(0,153,255),10,300
+        
+        local som = Instance.new("Sound",esfera)
+        som.SoundId,som.Volume,som.Looped = "rbxassetid://1843527678",2,true
+        som:Play()
+    end})
+    
+    -- Airplane Spam
+    TrollTab:AddSection({"Spam de Avião c00lkidd"})
+    local spamActive = false
+    TrollTab:AddButton({"Iniciar Spam c00lkidd", function()
+        spamActive = not spamActive
+        if spamActive then
+            local function spawnJet()
+                local detector = Workspace.WorkspaceCom["001_Airport"].AirportHanger["001_JetCloneButton"].Button.ClickDetector
+                local storage = Workspace.WorkspaceCom["001_Airport"].AirportHanger["001_JetStorage"]
+                local pos = Vector3.new(498.99,-19.52,278.73)
+                local target = Vector3.new(-26.20,98.02,17.45)
+                
+                while spamActive do
+                    RootPart.CFrame = CFrame.new(pos)
+                    fireclickdetector(detector)
+                    wait(0.5)
+                    
+                    local newJet = storage:GetChildren()[#storage:GetChildren()]
+                    if newJet then
+                        newJet:SetPrimaryPartCFrame(CFrame.new(target))
+                    end
+                    wait(0.5)
+                end
+            end
+            spawn(spawnJet)
+        end
+    end})
+    
+    -- Tornado
+    TrollTab:AddButton({"[🌪️ MUITO OP] Tornado c00lkidd", function()
+        if TCS.ChatVersion == Enum.ChatVersion.TextChatService then
+            TCS.TextChannels.RBXGeneral:SendAsync("[🌪️AVISO] UM TORNADO c00lkidd SURGIU!")
+        end
+        
+        RootPart.CFrame = CFrame.new(1754,-2,58)
+        wait(0.5)
+        RS:WaitForChild("RE"):FindFirstChild("1Ca1r"):FireServer("PickingBoat","PirateFree")
+        wait(1)
+        
+        local boat = Workspace.Vehicles:FindFirstChild(Player.Name.."Car")
+        if boat then
+            local seat = boat.Body.VehicleSeat
+            repeat
+                RootPart.CFrame = seat.CFrame * CFrame.new(0,2,0)
+                wait()
+            until Humanoid.Sit
+            
+            task.delay(4,function()
+                Humanoid.Sit = false
+                RootPart.CFrame = CFrame.new(0,0,0)
+            end)
+            
+            local flipRemote = RS.RE["1Player1sCa1r"]
+            spawn(function()
+                while boat.Parent do
+                    flipRemote:FireServer("Flip")
+                    wait(0.5)
+                end
+            end)
+            
+            local waypoints = {
+                Vector3.new(-16,0,-47),
+                Vector3.new(-110,0,-45),
+                Vector3.new(16,0,-55)
+            }
+            
+            local idx,speed,rot,prog = 1,15,0,0
+            
+            RunService.Heartbeat:Connect(function(dt)
+                if boat.PrimaryPart then
+                    local start,finish = waypoints[idx],waypoints[idx%#waypoints+1]
+                    prog = prog + (speed*dt)/(start-finish).Magnitude
+                    
+                    if prog >= 1 then
+                        prog,idx = 0,idx%#waypoints+1
+                    end
+                    
+                    rot = rot + math.rad(720)*dt
+                    boat:SetPrimaryPartCFrame(CFrame.new(start:lerp(finish,prog))*CFrame.Angles(0,rot,0))
+                end
+            end)
+        end
+    end})
+    
+    -- Bring Parts
+    TrollTab:AddButton({"Puxar Parts c00lkidd", function()
+        local gui = Instance.new("ScreenGui")
+        gui.Parent = gethui()
+        
+        local main = Instance.new("Frame")
+        main.Parent = gui
+        main.BackgroundColor3 = Color3.fromRGB(75,75,75)
+        main.Size = UDim2.new(0,240,0,140)
+        main.Position = UDim2.new(0.4,0,0.4,0)
+        main.Active,main.Draggable = true,true
+        
+        local label = Instance.new("TextLabel")
+        label.Parent = main
+        label.Text = "c00lkidd Bring Parts"
+        label.Size = UDim2.new(1,0,0,30)
+        label.BackgroundColor3 = Color3.fromRGB(95,95,95)
+        label.TextColor3 = Color3.new(1,1,1)
+        label.TextScaled = true
+        
+        local box = Instance.new("TextBox")
+        box.Parent = main
+        box.PlaceholderText = "Player Name"
+        box.Size = UDim2.new(0.8,0,0.3,0)
+        box.Position = UDim2.new(0.1,0,0.25,0)
+        box.BackgroundColor3 = Color3.fromRGB(95,95,95)
+        box.TextColor3 = Color3.new(1,1,1)
+        box.TextScaled = true
+        
+        local btn = Instance.new("TextButton")
+        btn.Parent = main
+        btn.Text = "Bring | Off"
+        btn.Size = UDim2.new(0.6,0,0.25,0)
+        btn.Position = UDim2.new(0.2,0,0.65,0)
+        btn.BackgroundColor3 = Color3.fromRGB(95,95,95)
+        btn.TextColor3 = Color3.new(1,1,1)
+        btn.TextScaled = true
+        
+        local active,target = false,nil
+        
+        btn.MouseButton1Click:Connect(function()
+            active = not active
+            btn.Text = active and "Bring | On" or "Bring | Off"
+            
+            if active and target then
+                local att = Instance.new("Attachment",Instance.new("Part",Workspace))
+                att.Parent.Anchored,att.Parent.CanCollide,att.Parent.Transparency = true,false,1
+                
+                local function forcePart(v)
+                    if v:IsA("BasePart") and not v.Anchored and not v.Parent:FindFirstChild("Humanoid") then
+                        local align = Instance.new("AlignPosition",v)
+                        local att2 = Instance.new("Attachment",v)
+                        align.Attachment0,align.Attachment1,align.MaxForce,align.MaxVelocity,align.Responsiveness = att2,att,math.huge,math.huge,200
+                    end
+                end
+                
+                for _,v in pairs(Workspace:GetDescendants()) do
+                    forcePart(v)
+                end
+                
+                spawn(function()
+                    while active do
+                        if target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+                            att.WorldCFrame = target.Character.HumanoidRootPart.CFrame
+                        end
+                        wait()
+                    end
+                end)
+            end
+        end)
+        
+        box.FocusLost:Connect(function()
+            for _,p in pairs(Players:GetPlayers()) do
+                if p.Name:lower():find(box.Text:lower()) then
+                    target = p
+                    break
+                end
+            end
+        end)
+    end})
+    
+    -- Invisible
+    TrollTab:AddSection({"Invisível c00lkidd"})
+    TrollTab:AddButton({"Ficar Invisível c00lkidd", function()
+        local args = {{102344834840946,70400527171038,0,0,0,0}}
+        RS.Remotes.ChangeCharacterBody:InvokeServer(unpack(args))
+        RS.Remotes.Wear:InvokeServer(111858803548721)
+    end})
+    
+    -- RGB Character
+    local rgbActive = false
+    TrollTab:AddToggle({"RGB Character c00lkidd", false, function(v)
+        rgbActive = v
+        if rgbActive then
+            local colors = {"Bright red","Lime green","Bright blue","Bright yellow","Bright cyan","Hot pink","Royal purple"}
+            spawn(function()
+                while rgbActive do
+                    for _,color in pairs(colors) do
+                        if rgbActive then
+                            RS.Remotes.ChangeBodyColor:FireServer(color)
+                            wait(0.5)
+                        end
+                    end
+                end
+            end)
+        end
+    end})
+
+    -- Car Tab
+    local CarTab = Window:MakeTab({"Carro", "car"})
+    
+    CarTab:AddButton({"Remove All Cars c00lkidd", function()
+        RootPart.CFrame = CFrame.new(1754,-2,58)
+        wait(0.5)
+        RS.RE["1Ca1r"]:FireServer("PickingBoat","MilitaryBoatFree")
+        wait(1)
+        
+        local car = Workspace.Vehicles:FindFirstChild(Player.Name.."Car")
+        if car then
+            local seat = car.Body.VehicleSeat
+            repeat
+                RootPart.CFrame = seat.CFrame
+                wait()
+            until Humanoid.SeatPart == seat
+            
+            for _,v in pairs(car:GetDescendants()) do
+                if v.Name == "PhysicalWheel" then
+                    v:Destroy()
+                end
+            end
+            
+            local thrust = Instance.new("BodyThrust",car.Chassis.Mass)
+            thrust.Force,thrust.Location = Vector3.new(50000,0,50000),car.Chassis.Mass.Position
+            
+            for _,vehicle in pairs(Workspace.Vehicles:GetChildren()) do
+                for _,part in pairs(vehicle:GetDescendants()) do
+                    if part.Name == "VehicleSeat" then
+                        car.Chassis.Mass.CFrame = CFrame.new(part.Position)
+                        wait(0.1)
+                    end
+                end
+            end
+        end
+        
+        RS.RE["1Ca1r"]:FireServer("DeleteAllVehicles")
+    end})
+    
+    -- RGB Car
+    local carRGBActive = false
+    CarTab:AddToggle({"Car RGB c00lkidd", false, function(v)
+        carRGBActive = v
+        if carRGBActive then
+            local colors = {
+                Color3.new(1,0,0),
+                Color3.new(0,1,0),
+                Color3.new(0,0,1),
+                Color3.new(1,1,0),
+                Color3.new(1,0,1),
+                Color3.new(0,1,1)
+            }
+            spawn(function()
+                while carRGBActive do
+                    for _,color in pairs(colors) do
+                        if carRGBActive then
+                            RS.RE["1Player1sCa1r"]:FireServer("PickingCarColor",color)
+                            wait(1)
+                        end
+                    end
+                end
+            end)
+        end
+    end})
+    
+    -- Fly Car
+    CarTab:AddButton({"Fly Car c00lkidd", function()
+        local gui = Instance.new("ScreenGui")
+        gui.Parent = game.CoreGui
+        
+        local frame = Instance.new("Frame")
+        frame.Parent = gui
+        frame.BackgroundColor3 = Color3.fromRGB(0,150,191)
+        frame.Size = UDim2.new(0,237,0,139)
+        frame.Position = UDim2.new(0.5,-118,0.5,-70)
+        frame.Active,frame.Draggable = true,true
+        
+        local title = Instance.new("TextLabel")
+        title.Parent = frame
+        title.Text = "c00lkidd Car Fly"
+        title.Size = UDim2.new(1,0,0,25)
+        title.BackgroundColor3 = Color3.fromRGB(0,150,191)
+        title.TextColor3 = Color3.new(1,1,1)
+        title.TextScaled = true
+        
+        local flyBtn = Instance.new("TextButton")
+        flyBtn.Parent = frame
+        flyBtn.Text = "Enable Flight"
+        flyBtn.Size = UDim2.new(0.8,0,0.3,0)
+        flyBtn.Position = UDim2.new(0.1,0,0.4,0)
+        flyBtn.BackgroundColor3 = Color3.fromRGB(0,150,191)
+        flyBtn.TextColor3 = Color3.new(1,1,1)
+        flyBtn.TextScaled = true
+        
+        flyBtn.MouseButton1Click:Connect(function()
+            local bv = Instance.new("BodyVelocity",RootPart)
+            local bg = Instance.new("BodyGyro",RootPart)
+            bv.MaxForce = Vector3.new(math.huge,math.huge,math.huge)
+            
+            RunService.RenderStepped:Connect(function()
+                bg.MaxTorque,bg.D,bg.P,bg.CFrame = Vector3.new(math.huge,math.huge,math.huge),5000,100000,Workspace.CurrentCamera.CFrame
+            end)
+        end)
+    end})
+
+    -- Troll Players Tab
+    local TrollPlayersTab = Window:MakeTab({"Troll Players", "user"})
+    
+    local selectedPlayer,killMethod = nil,nil
+    local players = {}
+    
+    for _,p in pairs(Players:GetPlayers()) do
+        if p ~= Player then
+            table.insert(players,p.Name)
+        end
+    end
+    
+    TrollPlayersTab:AddDropdown({"Selecionar Jogador c00lkidd", players, "", function(v)
+        selectedPlayer = v
+    end})
+    
+    TrollPlayersTab:AddButton({"Atualizar Lista c00lkidd", function()
+        players = {}
+        for _,p in pairs(Players:GetPlayers()) do
+            if p ~= Player then
+                table.insert(players,p.Name)
+            end
+        end
+    end})
+    
+    TrollPlayersTab:AddDropdown({"Método c00lkidd", {"Bus","Couch","Bring"}, "", function(v)
+        killMethod = v
+    end})
+    
+    TrollPlayersTab:AddButton({"Executar c00lkidd", function()
+        if not selectedPlayer then return end
+        
+        local target = Players:FindFirstChild(selectedPlayer)
+        if not target then return end
+        
+        if killMethod == "Bus" then
+            RootPart.CFrame = CFrame.new(1118.81,75.998,-1138.61)
+            wait(0.5)
+            RS.RE["1Ca1r"]:FireServer("PickingCar","SchoolBus")
+            wait(1)
+            
+            local bus = Workspace.Vehicles:FindFirstChild(Player.Name.."Car")
+            if bus then
+                local seat = bus.Body.VehicleSeat
+                repeat
+                    RootPart.CFrame = seat.CFrame
+                    wait()
+                until Humanoid.Sit
+                
+                spawn(function()
+                    while bus.Parent and target.Character do
+                        local tHum = target.Character:FindFirstChildOfClass("Humanoid")
+                        if tHum and tHum.Sit then
+                            bus:SetPrimaryPartCFrame(CFrame.new(Vector3.new(9999,-450,9999)))
+                            break
+                        end
+                        
+                        local tRoot = target.Character:FindFirstChild("HumanoidRootPart")
+                        if tRoot then
+                            bus:SetPrimaryPartCFrame(tRoot.CFrame * CFrame.new(0,1,0))
+                        end
+                        wait()
+                    end
+                end)
+            end
+        elseif killMethod == "Couch" then
+            local function killWithCouch()
+                RS.RE["1Clea1rTool1s"]:FireServer("ClearAllTools")
+                wait(0.2)
+                RS.RE["1Too1l"]:InvokeServer("PickingTools","Couch")
+                wait(0.3)
+                
+                local couch = Player.Backpack:WaitForChild("Couch",2)
+                if couch then
+                    couch.Name = "c00lkiddCouch"
+                    couch.Seat1.Disabled,couch.Seat2.Disabled = true,true
+                    couch.Handle.Name = "Handle "
+                    couch.Parent = Character
+                    
+                    local bv = Instance.new("BodyVelocity",couch.Seat1)
+                    bv.MaxForce,bv.P,bv.Velocity = Vector3.new(math.huge,math.huge,math.huge),1250,Vector3.new(0,0,0)
+                    
+                    repeat
+                        for i=1,35 do
+                            if target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+                                local pos = target.Character.HumanoidRootPart.Position + target.Character.HumanoidRootPart.Velocity/2
+                                couch.Seat1.CFrame = CFrame.new(pos) * CFrame.new(-2,2,0)
+                            end
+                            wait()
+                        end
+                        couch.Parent = Player.Backpack
+                        wait()
+                        couch:FindFirstChild("Handle ").Name = "Handle"
+                        wait(0.2)
+                        couch.Parent = Character
+                    until target.Character and target.Character.Humanoid.Sit
+                    
+                    couch:SetPrimaryPartCFrame(CFrame.new(Vector3.new(9999,-450,9999)))
+                end
+            end
+            killWithCouch()
+        end
+    end})
+
+    -- Music All Tab
+    local AudioTab = Window:MakeTab({"Music All", "music"})
+    AudioTab:AddSection({"Audio c00lkidd"})
+    
+    -- Função para inserir ID manualmente
+    local loopAtivo = false
+    local InputID = ""
+    
+    AudioTab:AddTextBox({
+        Name = "Insira o ID Audio All",
+        Description = "Digite o ID do som que deseja tocar",
+        Default = "",
+        PlaceholderText = "Exemplo: 6832470734",
+        ClearTextOnFocus = true,
+        Callback = function(text)
+            InputID = tonumber(text)
+        end
+    })
+    
+    local function fireServer(eventName, args)
+        local ReplicatedStorage = game:GetService("ReplicatedStorage")
+        local event = ReplicatedStorage:FindFirstChild("RE") and ReplicatedStorage.RE:FindFirstChild(eventName)
+        if event then
+            pcall(function()
+                event:FireServer(unpack(args))
+            end)
+        end
+    end
+    
+    AudioTab:AddButton({
+        Name = "Tocar Som",
+        Description = "Clique para tocar a música inserida",
+        Callback = function()
+            if InputID then
+                fireServer("1Gu1nSound1s", {Workspace, InputID, 1})
+                local globalSound = Instance.new("Sound", Workspace)
+                globalSound.SoundId = "rbxassetid://" .. InputID
+                globalSound.Looped = false
+                globalSound:Play()
+                task.wait(3)
+                globalSound:Destroy()
+            end
+        end
+    })
+    
+    AudioTab:AddToggle({
+        Name = "Loop",
+        Description = "Ative para colocar o som em loop",
+        Default = false,
+        Callback = function(state)
+            loopAtivo = state
+            if loopAtivo then
+                spawn(function()
+                    while loopAtivo do
+                        if InputID then
+                            fireServer("1Gu1nSound1s", {Workspace, InputID, 1})
+                            local globalSound = Instance.new("Sound", Workspace)
+                            globalSound.SoundId = "rbxassetid://" .. InputID
+                            globalSound.Looped = false
+                            globalSound:Play()
+                            task.spawn(function()
+                                task.wait(3)
+                                globalSound:Destroy()
+                            end)
+                        end
+                        task.wait(1)
+                    end
+                end)
+            end
+        end
+    })
+    
+    -- Função para criar dropdowns de sons
+    local function createSoundDropdown(title, musicOptions, defaultOption)
+        local musicNames = {}
+        local categoryMap = {}
+        
+        for category, sounds in pairs(musicOptions) do
+            for _, music in ipairs(sounds) do
+                if music.name ~= "" and music.id ~= "4354908569" then
+                    table.insert(musicNames, music.name)
+                    categoryMap[music.name] = {id = music.id, category = category}
+                end
+            end
+        end
+        
+        local selectedSoundID = nil
+        local currentVolume = 1
+        local currentPitch = 1
+        
+        local function playSound(soundId, volume, pitch)
+            fireServer("1Gu1nSound1s", {Workspace, soundId, volume})
+            local globalSound = Instance.new("Sound")
+            globalSound.Parent = Workspace
+            globalSound.SoundId = "rbxassetid://" .. soundId
+            globalSound.Volume = volume
+            globalSound.Pitch = pitch
+            globalSound.Looped = false
+            globalSound:Play()
+            task.spawn(function()
+                task.wait(3)
+                globalSound:Destroy()
+            end)
+        end
+        
+        AudioTab:AddDropdown({
+            Name = title,
+            Description = "Escolha um som para tocar no servidor",
+            Default = defaultOption,
+            Multi = false,
+            Options = musicNames,
+            Callback = function(selectedSound)
+                if selectedSound and categoryMap[selectedSound] then
+                    selectedSoundID = categoryMap[selectedSound].id
+                else
+                    selectedSoundID = nil
+                end
+            end
+        })
+        
+        AudioTab:AddButton({
+            Name = "Tocar Som Selecionado",
+            Description = "Clique para tocar o som do dropdown",
+            Callback = function()
+                if selectedSoundID then
+                    playSound(selectedSoundID, currentVolume, currentPitch)
+                end
+            end
+        })
+        
+        local dropdownLoopActive = false
+        AudioTab:AddToggle({
+            Name = "Loop",
+            Description = "Ativa o loop do som selecionado",
+            Default = false,
+            Callback = function(state)
+                dropdownLoopActive = state
+                if state then
+                    task.spawn(function()
+                        while dropdownLoopActive do
+                            if selectedSoundID then
+                                playSound(selectedSoundID, currentVolume, currentPitch)
+                            end
+                            task.wait(1)
+                        end
+                    end)
+                end
+            end
+        })
+    end
+    
+    -- Dropdown "Memes"
+    createSoundDropdown("Selecione um meme c00lkidd", {
+        ["Memes"] = {
+            {name = "pankapakan", id = "122547522269143"},
+            {name = "Gemido ultra rápido", id = "128863565301778"},
+            {name = "vai g0z@?", id = "116293771329297"},
+            {name = "G0z33iiii", id = "93462644278510"},
+            {name = "Hommmm ", id = "133135656929513"},
+            {name = "gemido1", id = "105263704862377"},
+            {name = " gemido2", id = "92186909873950"},
+            {name = "sus sex", id = "128137573022197"},
+            {name = "gemido estranho", id = "131219411501419"},
+            {name = "gemido kawai", id = "100409245129170"},
+            {name = "Hentai wiaaaaan", id = "88332347208779"},
+            {name = "iamete cunasai", id = "108494476595033"},
+            {name = "dodichan onnn...", id = "134640594695384"},
+            {name = "Loly gemiD0", id = "119277017538197"},
+            {name = "ai poison", id = "115870718113313"},
+            {name = "chegachega SUS", id = "77405864184828"},
+            {name = "uwu", id = "76820720070248"},
+            {name = "ai meu cuzin", id = "130714479795369"},
+            {name = "girl audio 2", id = "84207358477461"},
+            {name = "Hoo ze da manga", id = "106624090319571"},
+            {name = "ai alexandre de moraes", id = "107261471941570"},
+            {name = "haaii meme", id = "120006672159037"},
+            {name = "GoGogo gogogo", id = "103262503950995"},
+            {name = "Toma jack", id = "132603645477541"},
+            {name = "Toma jackV2", id = "100446887985203"},
+            {name = "Toma jack no sol quente", id = "97476487963273"},
+            {name = "ifood", id = "133843750864059"},
+            {name = "pelo geito ela ta querendo ram", id = "94395705857835"},
+            {name = "lula vai todo mundo", id = "136804576009416"},
+            {name = "coringa", id = "84663543883498"},
+            {name = "shoope", id = "8747441609"},
+            {name = "quenojo", id = "103440368630269"},
+            {name = "sai dai lava prato", id = "101232400175829"},
+            {name = "se e loko numconpeça", id = "78442476709262"},
+            {name = "mita sequer que eu too uma", id = "94889439372168"},
+            {name = "Hoje vou ser tua mulher e tu", id = "90844637105538"},
+            {name = "Deita aqui eu mandei vc deitar sirens", id = "100291188941582"},
+            {name = "miau", id = "131804436682424"},
+            {name = "skibidi", id = "128771670035179"},
+            {name = "BIRULEIBI", id = "121569761604968"},
+            {name = "biseabesjnjkasnakjsndjkafb", id = "133106998846260"},
+            {name = "vai corinthians!!....", id = "127012936767471"},
+            {name = "my sigman", id = "103431815659907"},
+            {name = "mama", id = "106850066985594"},
+            {name = "OH MY GOD", id = "73349649774476"},
+            {name = "aahhh plankton meme", id = "95982351322190"},
+            {name = "CHINABOY", id = "84403553163931"},
+            {name = "PASTOR MIRIM E A LÍNGUA DOS ANJOS", id = "71153532555470"},
+            {name = "Sai d3sgraç@", id = "106973692977609"},
+            {name = "opa salve tudo bem?", id = "80870678096428"},
+            {name = "OLHA O CARRO DO DANONE", id = "110493863773948"},
+            {name = "Nãoooo, Nãoooo, Nãooo!!!!!", id = "95825536480898"},
+            {name = "UM PÉ DE SIRIGUELA KK", id = "112804043442210"},
+            {name = "e o carro da pamonha", id = "94951629392683"},
+            {name = "BOM DIAAAAAAAAAA", id = "136579844511260"},
+            {name = "ai-meu-chiclete", id = "92911732806153"},
+            {name = "posso te ligar ou tua mulher...", id = "103211341252816"},
+            {name = "Boa chi joga muito cara", id = "110707564387669"},
+            {name = "Oqueee meme", id = "120092799810101"},
+            {name = "kkk muito fei", id = "79241074803021"},
+            {name = "lula cade o ze gotinha", id = "86012585992725"},
+            {name = "morreu", id = "8872409975"},
+            {name = "a-pia-ta-cheia-de-louca", id = "98076927129047"},
+            {name = "Mahito killSong", id = "128669424001766"},
+            {name = "Sucumba", id = "7946300950"},
+            {name = "nem clicou o thurzin", id = "84428355313544"},
+            {name = "fiui OLHA MENSAGEM", id = "121668429878811"},
+            {name = "tooomeee", id = "128319664118768"},
+            {name = "risada de ladrao", id = "133065882609605"},
+            {name = "E o PIX nada ainda", id = "113831443375212"},
+            {name = "Vo nada vo nada", id = "89093085290586"},
+            {name = "Eli gosta", id = "105012436535315"},
+            {name = "um cavalo de tres pernas?", id = "8164241439"},
+            {name = "voces sao um bado de fdp", id = "8232773326"},
+            {name = "HAHA TROLLEI ATÉ VOCÊ", id = "7021794555"},
+            {name = "Calaboca Kenga", id = "86494561679259"},
+            {name = "alvincut", id = "88788640194373"},
+            {name = "e a risada faz como?", id = "140713372459057"},
+            {name = "voce deve se m@t4", id = "100227426848009"},
+            {name = "receba", id = "94142662616215"},
+            {name = "UUIIII", id = "73210569653520"},
+            {name = "sai", id = "121169949217007"},
+            {name = "risada boa dms", id = "127589011971759"},
+            {name = "vacilo perna de pau", id = "106809680656199"},
+            {name = "gomo gomo no!!!", id = "137067472449625"},
+            {name = "arroto", id = "140203378050178"},
+            {name = "iraaaa", id = "136752451575091"},
+            {name = "não fica se achando muito não", id = "101588606280167"},
+            {name = "WhatsApp notificaçaoV1", id = "107004225739474"},
+            {name = "WhatsApp notificaçaoV2", id = "18850631582"},
+            {name = "SamsungV1", id = "123767635061073"},
+            {name = "SamsungV2", id = "96579234730244"},
+            {name = "Shiiii", id = "120566727202986"},
+            {name = "ai_tomaa miku", id = "139770074770361"},
+            {name = "Miku Miku", id = "72812231495047"},
+            {name = "kuru_kuru", id = "122465710753374"},
+            {name = "PM ROCAM", id = "96161547081609"},
+            {name = "cavalo!!", id = "78871573440184"},
+            {name = "deixa os garoto brinca", id = "80291355054807"},
+            {name = "flamengo", id = "137774355552052"},
+            {name = "sai do mei satnas", id = "127944706557246"},
+            {name = "namoral agora e a hora", id = "120677947987369"},
+            {name = "n pode me chutar pq seu celebro e burro", id = "82284055473737"},
+            {name = "vc ta fudido vou te pegar", id = "120214772725166"},
+            {name = "deley", id = "102906880476838"},
+            {name = "Tu e um beta", id = "130233956349541"},
+            {name = "Porfavor n tira eu nao", id = "85321374020324"},
+            {name = "Olá beleza vc pode me dá muitos", id = "74235334504693"},
+            {name = "Discord sus", id = "122662798976905"},
+            {name = "rojao apito", id = "6549021381"},
+            {name = "off", id = "1778829098"},
+            {name = "Kazuma kazuma", id = "127954653962405"},
+            {name = "sometourado", id = "123592956882621"},
+            {name = "Estouradoespad", id = "136179020015211"},
+            {name = "Alaku bommm", id = "110796593805268"},
+            {name = "busss", id = "139841197791567"},
+            {name = "Estourado wItb", id = "137478052262430"},
+            {name = "sla", id = "116672405522828"},
+            {name = "HA HA HA", id = "138236682866721"}
+        }
+    }, "pankapakan")
+    
+    AudioTab:AddSection({"Tocar o terror ou efeito no server c00lkidd"})
+    
+    -- Dropdown "Efeito/Terror"
+    createSoundDropdown("Selecione um terror ou efeito c00lkidd", {
+        ["efeito/terror"] = {
+            {name = "jumpscar", id = "91784486966761"},
+            {name = "n se preocupe", id = "87041057113780"},
+            {name = "eles estao todos mortos", id = "70605158718179"},
+            {name = "gritoestourado", id = "7520729342"},
+            {name = "gritomedo", id = "113029085566978"},
+            {name = "Nukesiren", id = "9067330158"},
+            {name = "nuclear sirenv2", id = "675587093"},
+            {name = "Alertescola", id = "6607047008"},
+            {name = "Memealertsiren", id = "8379374771"},
+            {name = "sirenv3", id = "6766811806"},
+            {name = "Alarm estourAAAA...", id = "93354528379052"},
+            {name = "MegaMan Alarm", id = "1442382907"},
+            {name = "Alarm bookhaven", id = "1526192493"},
+            {name = "alet malaysia", id = "7714172940"},
+            {name = "Risada", id = "79191730206814"},
+            {name = "Hahahah", id = "90096947219465"},
+            {name = "scream", id = "314568939"},
+            {name = "Terrified meme scream", id = "5853668794"},
+            {name = "Sonic.exe Scream Effect", id = "146563959"},
+            {name = "Demon Scream", id = "2738830850"},
+            {name = "SCP-096 Scream (raging)", id = "343430735"},
+            {name = "Nightmare Yelling Bursts", id = "9125713501"},
+            {name = "HORROR SCREAM 07", id = "9043345732"},
+            {name = "Female Scream Woman Screams", id = "9114397912"},
+            {name = "Scream1", id = "1319496541"},
+            {name = "Scream2", id = "199978176"},
+            {name = "scary maze scream", id = "270145703"},
+            {name = "SammyClassicSonicFan's Scream", id = "143942090"},
+            {name = "FNAF 2 Death Scream", id = "1572549161"},
+            {name = "cod zombie scream", id = "8566359672"},
+            {name = "Slendytubbies- CaveTubby Scream", id = "1482639185"},
+            {name = "FNAF 2 Death Scream", id = "5537531920"},
+            {name = "HORROR SCREAM 15", id = "9043346574"},
+            {name = "Jumpscare Scream", id = "6150329916"},
+            {name = "FNaF: Security Breach", id = "2050522547"},
+            {name = "llllllll", id = "5029269312"},
+            {name = "loud jumpscare", id = "7236490488"},
+            {name = "fnaf", id = "6982454389"},
+            {name = "Pinkamena Jumpscare 1", id = "192334186"},
+            {name = "Ennard Jumpscare 2", id = "629526707"},
+            {name = "a sla medo dino", id = "125506416092123"},
+            {name = "Backrooms Bacteria Pitfalls ", id = "81325342128575"},
+            {name = "error Infinite", id = "3893790326"},
+            {name = "Screaming Meme", id = "107732411055226"},
+            {name = "Jumpscare - SCP CB", id = "97098997494905"},
+            {name = "mirror jumpscare", id = "80005164589425"},
+            {name = "PTLD-39 Jumpscare", id = "5581462381"},
+            {name = "jumpscare:Play()", id = "121519648044128"},
+            {name = "mimic jumpscare", id = "91998575878959"},
+            {name = "DOORS Glitch Jumpscare Sound", id = "96377507894391"},
+            {name = "FNAS 4 Nightmare Mario", id = "99804224106385"},
+            {name = "Death House I Jumpscare Sound", id = "8151488745"},
+            {name = "Shinky Jumpscare", id = "123447772144411"},
+            {name = "FNaTI Jumpscare Oblitus casa", id = "18338717319"},
+            {name = "fnaf jumpscare loadmode", id = "18911896588"}
+        }
+    }, "jumpscar")
+
+    -- ESP Tab
+    local ESPTab = Window:MakeTab({Title = "ESP", Icon = "rbxassetid://10734983868"})
+    
+    ESPTab:AddSection({"ESP Features c00lkidd"})
+    
+    -- Variáveis ESP
+    local ESP = {
+        Players = {
+            Enabled = false,
+            Boxes = {},
+            Names = {},
+            Distance = {},
+            Tracers = {}
+        },
+        Cars = {
+            Enabled = false,
+            Boxes = {},
+            Names = {}
+        },
+        AccountAge = {
+            Enabled = false,
+            Labels = {}
+        }
+    }
+    
+    -- Cores para ESP
+    local ESPColors = {
+        Friendly = Color3.fromRGB(0, 255, 0),
+        Enemy = Color3.fromRGB(255, 0, 0),
+        Neutral = Color3.fromRGB(255, 255, 0),
+        Vehicle = Color3.fromRGB(0, 150, 255),
+        Text = Color3.fromRGB(255, 255, 255)
+    }
+    
+    -- Função para criar ESP box
+    local function CreateESPBox(parent, color, name)
+        local box = Instance.new("BoxHandleAdornment")
+        box.Name = "ESP_" .. name
+        box.Adornee = parent
+        box.AlwaysOnTop = true
+        box.ZIndex = 10
+        box.Size = parent.Size
+        box.Color3 = color
+        box.Transparency = 0.7
+        box.Visible = true
+        
+        return box
+    end
+    
+    -- Função para criar ESP text
+    local function CreateESPText(parent, text, color, offset)
+        local billboard = Instance.new("BillboardGui")
+        billboard.Name = "ESP_Text"
+        billboard.Adornee = parent
+        billboard.Size = UDim2.new(0, 200, 0, 50)
+        billboard.StudsOffset = offset or Vector3.new(0, 3, 0)
+        billboard.AlwaysOnTop = true
+        
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.new(1, 0, 1, 0)
+        label.BackgroundTransparency = 1
+        label.Text = text
+        label.TextColor3 = color
+        label.TextStrokeTransparency = 0
+        label.TextStrokeColor3 = Color3.new(0, 0, 0)
+        label.TextSize = 14
+        label.Font = Enum.Font.GothamBold
+        label.Parent = billboard
+        
+        return billboard
+    end
+    
+    -- Função para criar tracers
+    local function CreateTracer(character, color)
+        local tracer = Instance.new("Frame")
+        tracer.Name = "ESP_Tracer"
+        tracer.BackgroundColor3 = color
+        tracer.BorderSizePixel = 0
+        tracer.Size = UDim2.new(0, 2, 0, 2)
+        tracer.Visible = true
+        
+        return tracer
+    end
+    
+    -- Função para calcular distância
+    local function CalculateDistance(position1, position2)
+        return math.floor((position1 - position2).Magnitude)
+    end
+    
+    -- Função para obter tempo da conta
+    local function GetAccountAge(player)
+        local age = player.AccountAge
+        local years = math.floor(age / 365)
+        local days = age % 365
+        
+        if years > 0 then
+            return years .. " anos, " .. days .. " dias"
+        else
+            return days .. " dias"
+        end
+    end
+    
+    -- Função para atualizar ESP dos jogadores
+    local function UpdatePlayerESP()
+        for player, data in pairs(ESP.Players.Boxes) do
+            if data.Box and data.Box.Parent then
+                data.Box:Destroy()
+            end
+        end
+        for player, data in pairs(ESP.Players.Names) do
+            if data.Text and data.Text.Parent then
+                data.Text:Destroy()
+            end
+        end
+        for player, data in pairs(ESP.Players.Distance) do
+            if data.Text and data.Text.Parent then
+                data.Text:Destroy()
+            end
+        end
+        for player, data in pairs(ESP.Players.Tracers) do
+            if data.Tracer and data.Tracer.Parent then
+                data.Tracer:Destroy()
+            end
+        end
+        
+        ESP.Players.Boxes = {}
+        ESP.Players.Names = {}
+        ESP.Players.Distance = {}
+        ESP.Players.Tracers = {}
+        
+        if not ESP.Players.Enabled then return end
+        
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= Player and player.Character then
+                local character = player.Character
+                local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+                
+                if humanoidRootPart then
+                    -- Criar ESP Box
+                    local box = CreateESPBox(humanoidRootPart, ESPColors.Enemy, player.Name)
+                    box.Parent = character
+                    ESP.Players.Boxes[player] = {Box = box}
+                    
+                    -- Criar nome
+                    local nameText = CreateESPText(humanoidRootPart, player.Name, ESPColors.Text, Vector3.new(0, 4, 0))
+                    nameText.Parent = character
+                    ESP.Players.Names[player] = {Text = nameText}
+                    
+                    -- Criar distância
+                    local distanceText = CreateESPText(humanoidRootPart, "", ESPColors.Text, Vector3.new(0, 5.5, 0))
+                    distanceText.Parent = character
+                    ESP.Players.Distance[player] = {Text = distanceText}
+                    
+                    -- Criar tracer (será atualizado no loop principal)
+                    local tracer = CreateTracer(character, ESPColors.Enemy)
+                    tracer.Parent = Player.PlayerGui
+                    ESP.Players.Tracers[player] = {Tracer = tracer}
+                end
+            end
+        end
+    end
+    
+    -- Função para atualizar ESP dos carros
+    local function UpdateCarESP()
+        for car, data in pairs(ESP.Cars.Boxes) do
+            if data.Box and data.Box.Parent then
+                data.Box:Destroy()
+            end
+        end
+        for car, data in pairs(ESP.Cars.Names) do
+            if data.Text and data.Text.Parent then
+                data.Text:Destroy()
+            end
+        end
+        
+        ESP.Cars.Boxes = {}
+        ESP.Cars.Names = {}
+        
+        if not ESP.Cars.Enabled then return end
+        
+        -- Procurar veículos em diferentes locais
+        local vehicleFolders = {
+            Workspace:FindFirstChild("Vehicles"),
+            Workspace.WorkspaceCom and Workspace.WorkspaceCom:FindFirstChild("001_CanoeStorage"),
+            Workspace.WorkspaceCom and Workspace.WorkspaceCom:FindFirstChild("001_HeliStorage"),
+            Workspace.WorkspaceCom and Workspace.WorkspaceCom["001_Airport"] and 
+            Workspace.WorkspaceCom["001_Airport"].AirportHanger["001_JetStorage"]
+        }
+        
+        for _, folder in pairs(vehicleFolders) do
+            if folder then
+                for _, vehicle in pairs(folder:GetChildren()) do
+                    if vehicle:IsA("Model") then
+                        local primaryPart = vehicle.PrimaryPart or vehicle:FindFirstChild("Body") or vehicle:FindFirstChild("Chassis")
+                        
+                        if primaryPart then
+                            -- Criar ESP Box para veículo
+                            local box = CreateESPBox(primaryPart, ESPColors.Vehicle, vehicle.Name)
+                            box.Parent = vehicle
+                            ESP.Cars.Boxes[vehicle] = {Box = box}
+                            
+                            -- Criar nome do veículo
+                            local nameText = CreateESPText(primaryPart, vehicle.Name, ESPColors.Vehicle, Vector3.new(0, 3, 0))
+                            nameText.Parent = vehicle
+                            ESP.Cars.Names[vehicle] = {Text = nameText}
+                        end
+                    end
+                end
+            end
+        end
+    end
+    
+    -- Função para atualizar tempo da conta
+    local function UpdateAccountAgeESP()
+        for player, data in pairs(ESP.AccountAge.Labels) do
+            if data.Text and data.Text.Parent then
+                data.Text:Destroy()
+            end
+        end
+        
+        ESP.AccountAge.Labels = {}
+        
+        if not ESP.AccountAge.Enabled then return end
+        
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= Player and player.Character then
+                local character = player.Character
+                local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+                
+                if humanoidRootPart then
+                    local accountAge = GetAccountAge(player)
+                    local ageText = CreateESPText(humanoidRootPart, "Conta: " .. accountAge, ESPColors.Neutral, Vector3.new(0, 7, 0))
+                    ageText.Parent = character
+                    ESP.AccountAge.Labels[player] = {Text = ageText}
+                end
+            end
+        end
+    end
+    
+    -- Loop principal para atualizar ESP
+    local ESPLoop = RunService.Heartbeat:Connect(function()
+        if ESP.Players.Enabled then
+            for player, data in pairs(ESP.Players.Distance) do
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") and RootPart then
+                    local distance = CalculateDistance(player.Character.HumanoidRootPart.Position, RootPart.Position)
+                    if data.Text and data.Text.Parent then
+                        local label = data.Text:FindFirstChild("TextLabel")
+                        if label then
+                            label.Text = distance .. " studs"
+                        end
+                    end
+                end
+            end
+            
+            -- Atualizar tracers
+            for player, data in pairs(ESP.Players.Tracers) do
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") and data.Tracer then
+                    local screenPoint, onScreen = workspace.CurrentCamera:WorldToViewportPoint(player.Character.HumanoidRootPart.Position)
+                    
+                    if onScreen then
+                        data.Tracer.Visible = true
+                        data.Tracer.Position = UDim2.new(0, screenPoint.X, 0, screenPoint.Y)
+                    else
+                        data.Tracer.Visible = false
+                    end
+                end
+            end
+        end
+    end)
+    
+    -- Toggles ESP
+    ESPTab:AddToggle({
+        Name = "ESP Players c00lkidd",
+        Description = "Mostra caixas, nomes e distância dos jogadores",
+        Default = false,
+        Callback = function(state)
+            ESP.Players.Enabled = state
+            UpdatePlayerESP()
+        end
+    })
+    
+    ESPTab:AddToggle({
+        Name = "ESP Cars c00lkidd",
+        Description = "Mostra caixas e nomes dos veículos",
+        Default = false,
+        Callback = function(state)
+            ESP.Cars.Enabled = state
+            UpdateCarESP()
+        end
+    })
+    
+    ESPTab:AddToggle({
+        Name = "ESP Account Age c00lkidd",
+        Description = "Mostra tempo da conta dos jogadores",
+        Default = false,
+        Callback = function(state)
+            ESP.AccountAge.Enabled = state
+            UpdateAccountAgeESP()
+        end
+    })
+    
+    ESPTab:AddButton({
+        Name = "Atualizar ESP c00lkidd",
+        Description = "Força atualização de todos os ESPs",
+        Callback = function()
+            UpdatePlayerESP()
+            UpdateCarESP()
+            UpdateAccountAgeESP()
+        end
+    })
+    
+    ESPTab:AddParagraph({"Configurações ESP", "As cores são automáticas: Verde=Amigo, Vermelho=Inimigo, Azul=Veículos"})
+    
+    -- Conectar eventos de jogadores
+    Players.PlayerAdded:Connect(function(player)
+        player.CharacterAdded:Connect(function()
+            if ESP.Players.Enabled then
+                wait(1) -- Esperar character carregar
+                UpdatePlayerESP()
+            end
+            if ESP.AccountAge.Enabled then
+                wait(1)
+                UpdateAccountAgeESP()
+            end
+        end)
+    end)
+    
+    Players.PlayerRemoving:Connect(function(player)
+        if ESP.Players.Boxes[player] then
+            if ESP.Players.Boxes[player].Box then
+                ESP.Players.Boxes[player].Box:Destroy()
+            end
+            ESP.Players.Boxes[player] = nil
+        end
+        if ESP.Players.Names[player] then
+            if ESP.Players.Names[player].Text then
+                ESP.Players.Names[player].Text:Destroy()
+            end
+            ESP.Players.Names[player] = nil
+        end
+        if ESP.Players.Distance[player] then
+            if ESP.Players.Distance[player].Text then
+                ESP.Players.Distance[player].Text:Destroy()
+            end
+            ESP.Players.Distance[player] = nil
+        end
+        if ESP.AccountAge.Labels[player] then
+            if ESP.AccountAge.Labels[player].Text then
+                ESP.AccountAge.Labels[player].Text:Destroy()
+            end
+            ESP.AccountAge.Labels[player] = nil
+        end
+    end)
+    
+    -- Conectar evento de character do local player
+    Player.CharacterAdded:Connect(function()
+        updateCharacter()
+        wait(2) -- Esperar character carregar completamente
+        if ESP.Players.Enabled then
+            UpdatePlayerESP()
+        end
+        if ESP.Cars.Enabled then
+            UpdateCarESP()
+        end
+        if ESP.AccountAge.Enabled then
+            UpdateAccountAgeESP()
+        end
+    end)
+    
+    print("🔥 ESP System carregado com sucesso! Developer: lkzin")
+    print("🔥 c00lkidd Hub carregado com sucesso! Developer: lkzin")
+end
+
+-- Função para iniciar a sequência de carregamento
+local function StartLoadingSequence()
+    local screenGui, progressBar, percentageLabel, statusLabel, dotsLabel, glowEffect, mainFrame = CreateLoadingScreen()
+    AnimateDots(dotsLabel)
+    
+    local particleConnection = RunService.Heartbeat:Connect(function()
+        UpdateParticles(mainFrame)
+    end)
+    table.insert(AnimationConnections, particleConnection)
+    
+    local glowTween = TweenService:Create(
+        glowEffect,
+        TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Position = UDim2.new(1.3, 0, 0, 0)}
+    )
+    glowTween:Play()
+    table.insert(AnimationConnections, glowTween)
+    
+    local startTime = tick()
+    local currentElementIndex = 1
+    local lastElementTime = startTime
+    
+    local function updateProgress()
+        local elapsed = tick() - startTime
+        local progress = math.min(elapsed / LoadingConfig.Duration, 1)
+        local percentage = math.floor(progress * 100)
+        
+        local barTween = TweenService:Create(
+            progressBar,
+            TweenInfo.new(0.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+            {Size = UDim2.new(progress, 0, 1, 0)}
+        )
+        barTween:Play()
+        
+        local percentTween = TweenService:Create(
+            percentageLabel,
+            TweenInfo.new(0.1, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+            {TextColor3 = Color3.fromRGB(234, 51 + (percentage * 0.8), 51 + (percentage * 0.5))}
+        )
+        percentTween:Play()
+        
+        percentageLabel.Text = percentage .. "%"
+        
+        local elementTime = LoadingConfig.Duration / #LoadingElements
+        if tick() - lastElementTime >= elementTime and currentElementIndex <= #LoadingElements then
+            statusLabel.Text = LoadingElements[currentElementIndex]
+            local statusTween = TweenService:Create(
+                statusLabel,
+                TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+                {TextTransparency = 0}
+            )
+            statusTween:Play()
+            currentElementIndex = currentElementIndex + 1
+            lastElementTime = tick()
+        end
+        
+        if progress >= 1 then
+            wait(0.8)
+            
+            for _, connection in pairs(AnimationConnections) do
+                if typeof(connection) == "RBXScriptConnection" then
+                    connection:Disconnect()
+                elseif typeof(connection) == "Tween" then
+                    connection:Cancel()
+                end
+            end
+            
+            for _, particle in pairs(Particles) do
+                if particle.frame then
+                    particle.frame:Destroy()
+                end
+            end
+            
+            local fadeOutTween = TweenService:Create(
+                mainFrame,
+                TweenInfo.new(LoadingConfig.FadeOutTime, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+                {
+                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1.5, 0, 1.5, 0),
+                    Position = UDim2.new(-0.25, 0, -0.25, 0)
+                }
+            )
+            
+            local contentFadeTween = TweenService:Create(
+                mainFrame.CenterContainer,
+                TweenInfo.new(LoadingConfig.FadeOutTime * 0.7, Enum.EasingStyle.Back, Enum.EasingDirection.In),
+                {
+                    Size = UDim2.new(0, 0, 0, 0),
+                    Position = UDim2.new(0.5, 0, 0.5, 0)
+                }
+            )
+            
+            fadeOutTween:Play()
+            contentFadeTween:Play()
+            
+            fadeOutTween.Completed:Connect(function()
+                screenGui:Destroy()
+                -- AGORA CHAMA O HUB PRINCIPAL
+                LoadMainHub()
+            end)
+            return
+        end
+        
+        RunService.Heartbeat:Wait()
+        updateProgress()
+    end
+    
+    updateProgress()
+end
+
+-- INICIAR O SCRIPT
+StartLoadingSequence()
